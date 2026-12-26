@@ -1,2106 +1,1279 @@
 <!DOCTYPE html>
 <html lang="ne">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Consumer Data - NEA Dharan DCS</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NEA DCS Collection</title>
+  <style>
+    :root {
+      --primary: #0f2b5c;
+      --primary-light: #1e4b94;
+      --accent: #e67e22;
+      --success: #15803d;
+      --danger: #dc2626;
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --text: #1f2d3d;
+      --muted: #5c6f87;
+    }
 
-<style>
-:root {
-  --primary: #1e4278;
-  --primary-light: #315fa3;
-  --accent: #e67e22;
-  --bg: #eef2f7;
-  --card-bg: #ffffff;
-  --text-dark: #1f2d3d;
-  --text-muted: #5c6f87;
-}
+    * { box-sizing: border-box; }
 
-* { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #e5ecf6 0%, #f4f7fb 50%, #e1eaf7 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
 
-body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  margin: 0;
-  background: var(--bg);
-  color: var(--text-dark);
-}
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      background: linear-gradient(135deg, #0b2248 0%, #1d4482 100%);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(11, 34, 72, 0.28);
+    }
+    .header .logo-sm {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.92);
+      background: #fff;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .header .title { flex: 1; text-align: center; min-width: 0; }
+    .header .title h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: 0.4px; }
+    .header .title p { margin: 2px 0 0; font-size: 12px; color: #dbe7f8; }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 
-/* HEADER */
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 500;
-  display: flex;
-  background: linear-gradient(135deg, #163360 0%, #2b579a 100%);
-  color: #ffffff;
-  padding: 14px 20px;
-  align-items: center;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.18);
-  gap: 12px;
-}
-.logo {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  border: 2px solid rgba(255,255,255,0.8);
-  background: white;
-  object-fit: cover;
-}
-.title { flex: 1; text-align: center; }
-.title h2 { margin: 0; font-size: 21px; letter-spacing: 0.4px; }
-.title h3 { margin: 4px 0 0; font-size: 14px; font-weight: 400; color: #dbe7f8; }
+    .status-led { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #fff; display: inline-block; }
+    .led-red { background: #ff2e2e; box-shadow: 0 0 8px #ff2e2e; }
+    .led-orange { background: #ff9800; box-shadow: 0 0 8px #ff9800; animation: pulse 1s infinite alternate; }
+    .led-green { background: #00e676; box-shadow: 0 0 8px #00e676; }
+    @keyframes pulse { from { opacity: 0.5; transform: scale(0.92); } to { opacity: 1; transform: scale(1.1); } }
 
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
+    .btn-top-login {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #fff;
+      border: 1.5px solid #fff;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
 
-/* PURE SIGNAL LIGHT (Red / Orange / Green) */
-.status-led {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  display: inline-block;
-  flex-shrink: 0;
-  transition: background-color 0.3s ease, box-shadow 0.3s ease;
-}
-.led-red {
-  background-color: #ff2e2e;
-  box-shadow: 0 0 10px #ff2e2e, 0 0 18px rgba(255, 46, 46, 0.8);
-}
-.led-orange {
-  background-color: #ff9800;
-  box-shadow: 0 0 10px #ff9800, 0 0 18px rgba(255, 152, 0, 0.85);
-  animation: pulseOrange 1s infinite alternate;
-}
-.led-green {
-  background-color: #00e676;
-  box-shadow: 0 0 10px #00e676, 0 0 18px rgba(0, 230, 118, 0.85);
-}
+    .landing-hero {
+      max-width: 820px;
+      margin: 28px auto;
+      padding: 0 14px;
+    }
+    .hero-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 28px 24px 30px;
+      text-align: center;
+      border: 1px solid #d2ddec;
+      box-shadow: 0 12px 32px rgba(15, 43, 92, 0.12);
+    }
+    .live-computer-wrap { width: 240px; margin: 0 auto 18px; }
+    .screen-glow { animation: screenGlow 2.4s ease-in-out infinite alternate; }
+    @keyframes screenGlow { from { opacity: 0.85; } to { opacity: 1; } }
+    .bar-anim-1 { animation: barMove 1.8s ease-in-out infinite; transform-origin: left; }
+    .bar-anim-2 { animation: barMove 2.2s ease-in-out infinite 0.3s; transform-origin: left; }
+    .bar-anim-3 { animation: barMove 1.6s ease-in-out infinite 0.6s; transform-origin: left; }
+    @keyframes barMove { 0%, 100% { transform: scaleX(0.45); } 50% { transform: scaleX(1); } }
+    .cursor-blink { animation: blink 0.9s steps(2, start) infinite; }
+    @keyframes blink { to { opacity: 0; } }
+    .pulse-ring { animation: ringPulse 2s ease-out infinite; transform-origin: center; }
+    @keyframes ringPulse { 0% { r: 6; opacity: 0.9; } 100% { r: 16; opacity: 0; } }
 
-@keyframes pulseOrange {
-  from { opacity: 0.55; transform: scale(0.95); }
-  to   { opacity: 1;    transform: scale(1.08); }
-}
+    .btn-hero-login {
+      background: linear-gradient(135deg, #0f2b5c 0%, #2563eb 100%);
+      color: #fff;
+      border: none;
+      padding: 12px 34px;
+      border-radius: 30px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    }
 
-.home {
-  background: #ffffff;
-  color: #163360;
-  border: none;
-  padding: 9px 18px;
-  cursor: pointer;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 14px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.22);
-  transition: 0.2s;
-  white-space: nowrap;
-}
-.home:hover {
-  background: #ffe082;
-  color: #102547;
-}
+    .panel {
+      display: none; background: #fff; margin: 14px 16px; padding: 16px;
+      border-radius: 14px; border: 1px solid #d2ddec; box-shadow: 0 4px 18px rgba(15, 43, 92, 0.08);
+    }
+    .panel-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .toolbar-top { justify-content: space-between; border-bottom: 1.5px dashed #cbd5e1; padding-bottom: 12px; margin-bottom: 12px; }
+    label.lbl { font-size: 13px; font-weight: 700; color: #334155; }
+    .panel input, .panel select {
+      padding: 8px 10px; border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 13px; background: #f8fafc;
+    }
+    .panel input:focus, .panel select:focus { outline: none; border-color: #2563eb; background: #fff; }
+    .panel button, .btn-upload-lbl {
+      padding: 8px 14px; cursor: pointer; background: var(--primary-light); color: #fff;
+      border: none; border-radius: 7px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 5px;
+    }
+    button.btn-clear { background: #dc2626 !important; }
+    button.btn-excel { background: #15803d !important; }
+    button.btn-print { background: #475569 !important; }
+    button.btn-receipt { background: #7e22ce !important; padding: 10px 20px !important; font-size: 14px !important; }
+    button.btn-add-pay, .btn-upload-lbl { background: #0e7490 !important; }
+    button.btn-rem-row { background: #dc2626 !important; padding: 4px 9px !important; font-size: 12px !important; }
 
-/* MODERN HOME MENU GRID */
-.home-container {
-  max-width: 1050px;
-  margin: 28px auto;
-  padding: 0 15px;
-}
-.home-welcome {
-  text-align: center;
-  margin-bottom: 22px;
-}
-.home-welcome h3 { margin: 0; color: var(--primary); font-size: 18px; }
-.home-welcome p { margin: 4px 0 0; color: var(--text-muted); font-size: 13px; }
+    .badge-date {
+      background: #e8f0fc; color: var(--primary); border: 1px solid #bfdbfe;
+      padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;
+    }
+    .mpower-title {
+      background: linear-gradient(90deg, #1e3a8a, #3b82f6); color: #fff;
+      font-weight: 800; padding: 8px 12px; border-radius: 6px; margin: 12px 0 8px; font-size: 13.5px;
+    }
 
-.icons {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-  gap: 16px;
-}
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #1e3a8a; color: #fff; font-weight: 700; white-space: nowrap; }
+    td, th { border: 1px solid #d0dae6; padding: 7px 8px; text-align: left; }
+    tr:nth-child(even) { background: #f8fafd; }
+    .num { text-align: right; }
+    .cashback-green { color: #15803d; font-weight: 700; }
+    .pct-fine { color: #b91c1c; font-weight: 700; }
+    .pct-rebate { color: #15803d; font-weight: 700; }
+    .lens-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #fff4e5; color: #b45309; border: 1px solid #fcd34d;
+      border-radius: 50%; width: 25px; height: 25px; cursor: pointer;
+    }
 
-.icon {
-  background: var(--card-bg);
-  border-radius: 14px;
-  padding: 20px 14px;
-  text-align: center;
-  cursor: pointer;
-  border: 1px solid #dce5f1;
-  box-shadow: 0 4px 12px rgba(22, 51, 96, 0.06);
-  transition: all 0.2s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-.icon:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 22px rgba(22, 51, 96, 0.14);
-  border-color: var(--primary-light);
-}
-.icon-img-wrap {
-  width: 60px;
-  height: 60px;
-  border-radius: 14px;
-  background: #eef4fc;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 10px;
-}
-.icon img { width: 40px; height: 40px; object-fit: contain; }
-.icon-title { font-weight: 700; font-size: 15px; color: var(--primary); }
-.icon-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+    .coll-summary-box {
+      margin-top: 14px; display: flex; flex-direction: column; align-items: flex-end;
+      gap: 7px; font-weight: 700; font-size: 14px;
+    }
+    .coll-summary-row { display: flex; align-items: center; gap: 10px; }
+    .coll-summary-row input { width: 145px; text-align: right; font-weight: 800; border: 2px solid #1e4b94; }
 
-/* ACTIVE MENU BAR */
-.selectedMenu {
-  display: none;
-  padding: 10px 20px;
-  background: #dfe8f5;
-  border-bottom: 1px solid #c3d2e6;
-}
-.selectedMenu .icon {
-  flex-direction: row;
-  padding: 6px 14px;
-  width: fit-content;
-  gap: 10px;
-  box-shadow: none;
-  transform: none;
-  cursor: default;
-}
-.selectedMenu .icon-img-wrap { width: 34px; height: 34px; margin-bottom: 0; }
-.selectedMenu .icon img { width: 24px; height: 24px; }
-.selectedMenu .icon-sub { display: none; }
+    .sub-box {
+      display: none; margin-bottom: 12px; padding: 12px;
+      border-radius: 9px; border: 1px solid #cbd5e1; background: #f8fafc;
+    }
 
-/* FILTER PANELS */
-.panel {
-  display: none;
-  background: #ffffff;
-  margin: 14px 20px;
-  padding: 16px;
-  border-radius: 10px;
-  border: 1px solid #d2ddec;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-}
-.panel-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.62); z-index: 999;
+      align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 760px; border-radius: 14px; padding: 16px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto;
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #dce5f1; padding-bottom: 10px; margin-bottom: 12px;
+    }
+    .modal-close { background: #dc2626; color: #fff; border: none; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-weight: 700; }
 
-label.lbl {
-  font-size: 13px;
-  font-weight: 600;
-  color: #34495e;
-}
+    .mpower-login-shell { border: 1.5px solid #1e3a8a; border-radius: 10px; overflow: hidden; background: #fff; }
+    .mpower-login-top {
+      background: linear-gradient(135deg, #0f2b5c 0%, #2563eb 100%);
+      color: #fff; padding: 14px; display: flex; align-items: center; gap: 12px;
+    }
+    .mpower-login-top img { width: 48px; height: 48px; border-radius: 50%; background: #fff; border: 2px solid #fff; }
+    .mpower-login-body { padding: 16px; display: grid; gap: 10px; }
+    .mpower-login-body label { display: flex; flex-direction: column; font-size: 12.5px; font-weight: 700; color: #0f2b5c; gap: 4px; }
+    .mpower-login-body input, .mpower-login-body select { padding: 9px 10px; border: 1.5px solid #94a3b8; border-radius: 6px; font-size: 13.5px; }
+    .login-mode-tabs { display: flex; gap: 8px; }
+    .login-tab-btn {
+      flex: 1; padding: 9px 10px; border: 1.5px solid #0f2b5c;
+      background: #eef4fc; color: #0f2b5c; font-weight: 800; border-radius: 6px; cursor: pointer;
+    }
+    .login-tab-btn.active { background: #0f2b5c; color: #fff; }
+    .nep-date-row { display: flex; gap: 6px; }
+    .nep-date-row select { flex: 1; }
+    .mpower-login-foot { background: #f1f5f9; padding: 8px 14px; font-size: 11px; color: #475569; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; }
 
-input, select {
-  padding: 7px 10px;
-  border: 1px solid #b8c7da;
-  border-radius: 6px;
-  font-size: 13px;
-  background: #fbfdff;
-}
-input:focus, select:focus {
-  outline: none;
-  border-color: var(--primary-light);
-  box-shadow: 0 0 0 2px rgba(49, 95, 163, 0.15);
-}
-
-/* MULTI-SELECT STAFF DROPDOWN */
-.staff-dropdown {
-  position: relative;
-  display: inline-block;
-  min-width: 250px;
-}
-.staff-dropdown-btn {
-  width: 100%;
-  padding: 7px 12px;
-  border: 1px solid #b8c7da;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #1e4278;
-  background: #fbfdff;
-  text-align: left;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-.staff-dropdown-btn:hover {
-  background: #f0f5fc;
-  border-color: var(--primary-light);
-}
-.staff-dropdown-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 240px;
-}
-.staff-dropdown-menu {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  z-index: 600;
-  min-width: 260px;
-  max-height: 250px;
-  overflow-y: auto;
-  background: #ffffff;
-  border: 1px solid #b8c7da;
-  border-radius: 8px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
-  margin-top: 4px;
-  padding: 6px 0;
-}
-.staff-dropdown-menu.open {
-  display: block;
-}
-.staff-option {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 12px;
-  font-size: 13px;
-  color: #1f2d3d;
-  cursor: pointer;
-  user-select: none;
-}
-.staff-option:hover {
-  background: #eef4fc;
-}
-.staff-option input[type="checkbox"] {
-  width: 15px;
-  height: 15px;
-  margin: 0;
-  cursor: pointer;
-  accent-color: #1e4278;
-}
-
-button {
-  padding: 7px 14px;
-  cursor: pointer;
-  background: var(--primary-light);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-weight: 600;
-  font-size: 13px;
-  transition: 0.2s;
-}
-button:hover { background: var(--primary); }
-button.btn-clear { background: #6c757d; }
-button.btn-clear:hover { background: #545b62; }
-button.btn-excel { background: #1d6f42; }
-button.btn-excel:hover { background: #145230; }
-button.btn-print { background: #4a5568; }
-button.btn-print:hover { background: #2d3748; }
-button.btn-receipt { background: #8e44ad; }
-button.btn-receipt:hover { background: #6c3483; }
-button.btn-disconn { background: #c0392b; }
-button.btn-disconn:hover { background: #962d22; }
-
-/* TABLES & CARDS */
-.table-box {
-  background: white;
-  margin: 14px 20px;
-  padding: 16px;
-  border-radius: 10px;
-  border: 1px solid #d2ddec;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-  overflow-x: auto;
-}
-
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th { background: #2c4d75; color: white; font-weight: 600; }
-td, th { border: 1px solid #d0dae6; padding: 7px 8px; text-align: left; }
-tr:nth-child(even) { background: #f8fafd; }
-tr:hover { background: #eef4fc; }
-tr.row-checked { background: #fff9e6 !important; }
-.num { text-align: right; }
-
-.chk-cell { text-align: center; width: 36px; }
-.chk-box { width: 16px; height: 16px; cursor: pointer; accent-color: #c0392b; }
-
-.status-inline-input {
-  padding: 3px 6px;
-  font-size: 12px;
-  width: 115px;
-  border: 1px solid #cbd5e1;
-  border-radius: 4px;
-}
-
-.card {
-  background: white;
-  margin: 12px 20px;
-  padding: 16px 20px;
-  border-radius: 10px;
-  border-left: 5px solid var(--primary-light);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-}
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px 14px;
-  margin-top: 12px;
-  font-size: 13.5px;
-}
-@media (max-width: 700px) {
-  .card-grid { grid-template-columns: repeat(2, 1fr); }
-}
-.card-item {
-  background: #f8fafd;
-  padding: 7px 10px;
-  border-radius: 6px;
-  border: 1px solid #e2eaf4;
-}
-.card-item.highlight-phone {
-  background: #eef7f1;
-  border-color: #b7dfc5;
-  color: #145230;
-}
-
-.badge-date {
-  background: #e3edf9;
-  color: var(--primary);
-  border: 1px solid #bfd3ee;
-  padding: 2px 8px;
-  border-radius: 5px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.pct-fine { color: #b71c1c; font-weight: 700; }
-.pct-rebate { color: #1d6f42; font-weight: 700; }
-
-/* केवल LENS ICON BUTTON */
-.lens-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: #fff4e5;
-  color: #b25900;
-  border: 1px solid #f5c98b;
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  font-size: 13px;
-  cursor: pointer;
-  margin-left: 6px;
-  vertical-align: middle;
-}
-.lens-btn:hover { background: #ffe0b2; }
-
-.avgbox {
-  background: #fff8e1;
-  border: 1px solid #ffe082;
-  border-radius: 8px;
-  padding: 10px 14px;
-  margin-top: 10px;
-  display: inline-block;
-  font-weight: 700;
-  color: #6d4c00;
-}
-
-/* MODAL POPUP */
-.modal-overlay {
-  display: none;
-  position: fixed;
-  top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(15, 28, 46, 0.55);
-  z-index: 999;
-  align-items: center;
-  justify-content: center;
-}
-.modal-box {
-  background: white;
-  width: 94%;
-  max-width: 720px;
-  border-radius: 12px;
-  padding: 18px;
-  box-shadow: 0 12px 30px rgba(0,0,0,0.25);
-  max-height: 85vh;
-  overflow-y: auto;
-}
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #dce5f1;
-  padding-bottom: 10px;
-  margin-bottom: 12px;
-}
-.modal-close {
-  background: #e74c3c;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 5px 12px;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-@media print {
-  .icons, .home-container, .selectedMenu, .panel, .header-right, .no-print, .lens-btn, .chk-cell {
-    display: none !important;
-  }
-  .header { position: static; box-shadow: none; }
-  body { background: white; }
-  .table-box { margin: 0; padding: 0; border: none; box-shadow: none; }
-  table { font-size: 11px; }
-  th { background: #e2e8f0 !important; color: black !important; }
-}
-</style>
-
+    @media (max-width: 680px) {
+      .panel-row { flex-direction: column; align-items: stretch; }
+      .panel input, .panel select, .panel button, .btn-upload-lbl { width: 100% !important; justify-content: center; }
+    }
+    @media print {
+      .header, .landing-hero, .panel, .no-print { display: none !important; }
+      body { background: #fff; }
+    }
+  </style>
 </head>
 <body>
 
-<div class="header">
-  <img src="nea.png" class="logo" onerror="this.style.display='none'">
-  <div class="title">
-    <h2>Nepal Electricity Authority</h2>
-    <h3>Dharan Distribution Center (DCS) — Consumer & Billing </h3>
-  </div>
-  <div class="header-right">
-    <span id="dataSignalLed" class="status-led led-red"></span>
-    <div class="home" id="homeBtn" onclick="goHome()">🏠 Home</div>
-  </div>
-</div>
-
-
-<div class="home-container" id="homeContainer">
-  <div class="home-welcome">
-    <h3>सेवा छान्नुहोस् (Select Service Menu)</h3>
-    <p>ग्राहकको भुक्तानी विवरण, मिटर रिडिङ इतिहास, र बक्यौता/लाइन विच्छेदन रिपोर्ट</p>
-  </div>
-
-  <div class="icons" id="iconsBox">
-    <div class="icon" onclick="openMenu('payment', this)">
-      <div class="icon-img-wrap"><img src="t1.gif" onerror="this.style.display='none'"></div>
-      <div class="icon-title">Payment</div>
-      <div class="icon-sub">भुक्तानी र बक्यौता खोज</div>
+  <div class="header">
+    <img src="nea.png" class="logo-sm" alt="NEA" onerror="this.src='resil.png'; this.onerror=null;">
+    <div class="title">
+      <h1>Nepal Electricity Authority</h1>
+      <p>DCS Branches | Multi-Branch— Bill Collection</p>
     </div>
-
-    <div class="icon" onclick="openMenu('history', this)">
-      <div class="icon-img-wrap"><img src="t2.gif" onerror="this.style.display='none'"></div>
-      <div class="icon-title">History</div>
-      <div class="icon-sub">ग्राहक र मिटर विवरण</div>
-    </div>
-
-    <div class="icon" onclick="openMenu('report', this)">
-      <div class="icon-img-wrap"><img src="icon1.gif" onerror="this.style.display='none'"></div>
-      <div class="icon-title">RDG Report</div>
-      <div class="icon-sub">Area/Route र RDG स्थिति</div>
-    </div>
-
-    <div class="icon" onclick="openMenu('dueReport', this)">
-      <div class="icon-img-wrap"><img src="icon2.gif" onerror="this.style.display='none'"></div>
-      <div class="icon-title">Due & Disconnection</div>
-      <div class="icon-sub">बक्यौता र लाइन विच्छेदन सूची</div>
-    </div>
-
-    <div class="icon" onclick="openMenu('Test App', this)">
-      <div class="icon-img-wrap"><img src="icon5.gif" onerror="this.style.display='none'"></div>
-      <div class="icon-title">Test App</div>
-      <div class="icon-sub">अन्य सुविधा</div>
+    <div class="header-right">
+      <span id="dataSignalLed" class="status-led led-red" title="Data Sync Status"></span>
+      <button type="button" class="btn-top-login" id="topLoginBtn" onclick="openLoginModal('user')">🔐 Login</button>
     </div>
   </div>
-</div>
 
-<div class="selectedMenu" id="selectedMenu"></div>
-
-
-<div class="panel" id="searchPanel">
-  <div class="panel-row">
-    <label class="lbl">ID:</label>
-    <input type="text" id="idSearch" placeholder="Consumer ID" onkeydown="if(event.key==='Enter') searchData()">
-    <label class="lbl">SCNO:</label>
-    <input type="text" id="scnoSearch" placeholder="001.23.034" onkeydown="if(event.key==='Enter') searchData()">
-    <label class="lbl">File Date:</label>
-    <select id="searchFileDateSelect"><option value="">-- All Dates --</option></select>
-    <button onclick="searchData()">🔍 Search</button>
-    <button class="btn-clear" onclick="clearSearchInputs()">Clear</button>
-  </div>
-</div>
-
-
-<div class="panel" id="reportPanel">
-  <div class="panel-row">
-    <label class="lbl">Area:</label> <select id="areaSelect"></select>
-    <label class="lbl">Route:</label> <select id="routeSelect"></select>
-    <label class="lbl">Unit Range:</label>
-    <input type="number" id="unitMin" placeholder="Min" style="width:75px;">
-    <span>to</span>
-    <input type="number" id="unitMax" placeholder="Max" style="width:75px;">
-    <label class="lbl">RDG File:</label>
-    <select id="reportFileDateSelect"><option value="">-- All RDG Files --</option></select>
-    <button onclick="searchReport()">Search</button>
-    <button class="btn-clear" onclick="clearReport()">Clear</button>
-  </div>
-
-  <hr style="border:none; border-top:1px solid #e1e8f0; margin:12px 0;">
-
-  <div class="panel-row">
-    <label class="lbl">RDG Year:</label> <select id="yearSelect"></select>
-    <label class="lbl">Month (आधार):</label> <select id="monthASelect"></select>
-    <label class="lbl">Month (तुलना):</label> <select id="monthBSelect"></select>
-    <button onclick="checkRdgStatus()">RDG Status हेर्नुहोस्</button>
-  </div>
-</div>
-
-
-<div class="panel" id="dueReportPanel">
-  <div style="margin-bottom:10px; font-weight:700; color:var(--primary); font-size:14px;">
-    📋 Due & Disconnection Consumer Report
-  </div>
-  <div class="panel-row">
-    <label class="lbl">File Date:</label>
-    <select id="dueFileDateSelect"></select>
-
-    <label class="lbl">Area No:</label>
-    <select id="dueAreaSelect"></select>
-
-    <label class="lbl">Due Month:</label>
-    <select id="dueMonthSelect"><option value="">-- All Due Months --</option></select>
-
-    <label class="lbl">Target Amt (Old Due/महिना):</label>
-    <select id="dueOperator" style="font-weight:bold;">
-      <option value=">=">&gt;= (बढी वा बराबर)</option>
-      <option value=">">&gt; (बढी)</option>
-      <option value="=">= (बराबर)</option>
-      <option value="<">&lt; (कम)</option>
-      <option value="<=">&lt;= (कम वा बराबर)</option>
-    </select>
-    <input type="number" id="dueTargetAmt" placeholder="रकम (जस्तै: 2000)" style="width:140px;" onkeydown="if(event.key==='Enter') generateDueReport(currentIsDisconnection)">
-
-    <button onclick="generateDueReport(false)">📊 Due Report search</button>
-    <button class="btn-disconn" onclick="generateDueReport(true)">⚡ Disconnection Consumer</button>
-    <button class="btn-clear" onclick="clearDueReport()">Clear</button>
-  </div>
-
-  
-  <div class="panel-row" style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
-    <label class="lbl">स्थिति (Status):</label>
-    <input type="text" id="disconnStatusInput" list="statusOptionsList" value="L" placeholder="Status लेख्नुहोस्" style="width:145px;" onchange="applyGlobalStatusAndDate()">
-    <datalist id="statusOptionsList">
-      <option value="लाइन काटिएको">
-      <option value="लाइन काटिने">
-      <option value="बाँकी">
-      <option value="पुनः जडान">
-    </datalist>
-
-    <label class="lbl">मिति:</label>
-    <input type="text" id="disconnDateInput" placeholder="YYYY.MM.DD" style="width:155px;" oninput="syncTypedDateToRows()" onchange="applyGlobalStatusAndDate()">
-
-    <label class="lbl">लाईन काट्नेमा खटिने कर्मचारीको नाम:</label>
-    <div class="staff-dropdown" id="staffDropdownWrap" onclick="event.stopPropagation()">
-      <div class="staff-dropdown-btn" onclick="toggleStaffDropdown()">
-        <span class="staff-dropdown-text" id="staffDropdownLabel">-- कर्मचारी छान्नुहोस्--</span>
-        <span>▼</span>
+  <div class="landing-hero" id="landingHero">
+    <div class="hero-card">
+      <div class="live-computer-wrap">
+        <svg viewBox="0 0 240 175" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" aria-label="Live Computer Collection Demo">
+          <rect x="98" y="132" width="44" height="22" rx="3" fill="#334155"/>
+          <rect x="72" y="152" width="96" height="10" rx="5" fill="#1e293b"/>
+          <rect x="14" y="12" width="212" height="124" rx="12" fill="#0f172a" stroke="#1e3a8a" stroke-width="3"/>
+          <rect class="screen-glow" x="24" y="22" width="192" height="104" rx="6" fill="#0f2b5c"/>
+          <rect x="24" y="22" width="192" height="20" rx="4" fill="#1d4ed8"/>
+          <circle cx="36" cy="32" r="3" fill="#ef4444"/>
+          <circle cx="46" cy="32" r="3" fill="#f59e0b"/>
+          <circle cx="56" cy="32" r="3" fill="#22c55e"/>
+          <text x="128" y="36" font-size="8.5" font-weight="bold" fill="#fff" text-anchor="middle">NEA BILL COLLECTION LIVE</text>
+          <rect x="36" y="52" width="84" height="62" rx="5" fill="#ffffff" fill-opacity="0.12"/>
+          <rect class="bar-anim-1" x="44" y="62" width="66" height="7" rx="3" fill="#38bdf8"/>
+          <rect class="bar-anim-2" x="44" y="76" width="58" height="7" rx="3" fill="#4ade80"/>
+          <rect class="bar-anim-3" x="44" y="90" width="62" height="7" rx="3" fill="#fbbf24"/>
+          <rect class="cursor-blink" x="44" y="102" width="24" height="5" rx="2" fill="#f87171"/>
+          <rect x="130" y="52" width="74" height="62" rx="5" fill="#ffffff" fill-opacity="0.12"/>
+          <circle class="pulse-ring" cx="167" cy="76" r="8" fill="none" stroke="#4ade80" stroke-width="2"/>
+          <circle cx="167" cy="76" r="6" fill="#22c55e"/>
+          <text x="167" y="98" font-size="8" font-weight="bold" fill="#e2e8f0" text-anchor="middle">BRANCHE</text>
+          <text x="167" y="109" font-size="7" fill="#93c5fd" text-anchor="middle">Data SYNC OK</text>
+        </svg>
       </div>
-      <div class="staff-dropdown-menu" id="staffDropdownMenu">
-        <label class="staff-option"><input type="checkbox" value="Jeet Narayan Chaudhary" onchange="updateStaffDropdownLabel()"> Jeet Narayan Chaudhary</label>
-        <label class="staff-option"><input type="checkbox" value="Pravin Karki" onchange="updateStaffDropdownLabel()"> Pravin Karki</label>
-        <label class="staff-option"><input type="checkbox" value="Surya Bdr. Poudel" onchange="updateStaffDropdownLabel()"> Surya Bdr. Poudel</label>
-        <label class="staff-option"><input type="checkbox" value="Aash Narayan Chaudhry" onchange="updateStaffDropdownLabel()"> Aash Narayan Chaudhry</label>
-        <label class="staff-option"><input type="checkbox" value="Tejindra Rai" onchange="updateStaffDropdownLabel()"> Tejindra Rai</label>
-        <label class="staff-option"><input type="checkbox" value="Ram Bdr. Bhattarai" onchange="updateStaffDropdownLabel()"> Ram Bdr. Bhattarai</label>
-        <label class="staff-option"><input type="checkbox" value="Padam Rai" onchange="updateStaffDropdownLabel()"> Padam Rai</label>
-        <label class="staff-option"><input type="checkbox" value="Prasant Rai" onchange="updateStaffDropdownLabel()"> Prasant Rai</label>
-        <label class="staff-option"><input type="checkbox" value="Prashuram Khawas" onchange="updateStaffDropdownLabel()"> Prashuram Khawas</label>
-        <label class="staff-option"><input type="checkbox" value="Hemant Rai" onchange="updateStaffDropdownLabel()"> Hemant Rai</label>
+      <button type="button" class="btn-hero-login" onclick="openLoginModal('user')">🔐 Login</button>
+    </div>
+  </div>
+
+  <div class="panel" id="collectionPanel">
+    <div class="panel-row toolbar-top">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+        <span id="collUserBadge" class="badge-date">User: Logged Out</span>
+        <span id="collBranchBadge" class="badge-date">Branch: Dharan DCS</span>
+        <span id="collDateBadge" class="badge-date">Date: -</span>
+        <span id="collDriveSyncBadge" class="badge-date">Data Sync: Ready</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <button type="button" onclick="syncCollectionQueueToDrive()">🔄 Data Sync</button>
+        <label class="btn-upload-lbl" style="margin:0;">
+          📤 Upload Bank Data
+          <input type="file" id="branchCsvUploadInput" accept=".csv" onchange="handleBranchCsvUpload(event)" style="display:none;">
+        </label>
+        <button type="button" id="collChangePwdBtn" style="background:#475569;" onclick="toggleChangePwdBox()">🔑 Change Pwd</button>
+        <button type="button" id="collManageUsersBtn" style="display:none;background:#0f766e;" onclick="toggleManageUsersBox()">🛡️ Admin Panel</button>
+        <button type="button" onclick="toggleCollectionReportBox()">📊 Report</button>
+        <button type="button" class="btn-clear" onclick="logoutCollectionCashier()">🚪 Logout</button>
       </div>
     </div>
-  </div>
-</div>
 
-<div id="output"></div>
-
-
-<div class="modal-overlay" id="detailModal" onclick="closeModal(event)">
-  <div class="modal-box" onclick="event.stopPropagation()">
-    <div class="modal-header">
-      <h3 id="modalTitle" style="margin:0; color:var(--primary); font-size:16px;">Consumer Due Details</h3>
-      <button class="modal-close" onclick="document.getElementById('detailModal').style.display='none'">✖ बन्द गर्नुहोस्</button>
+    <div id="collChangePwdBox" class="sub-box" style="background:#fefce8; border-color:#fde047;">
+      <div style="font-weight:800; color:#854d0e; margin-bottom:8px;">🔑 Change Password</div>
+      <div class="panel-row">
+        <input type="password" id="cpOldPwd" placeholder="पुरानो Password" style="width:160px;">
+        <input type="password" id="cpNewPwd" placeholder="नयाँ Password" style="width:160px;">
+        <button type="button" class="btn-excel" onclick="submitUserChangePassword()">💾 Update Password</button>
+      </div>
     </div>
-    <div id="modalBody"></div>
+
+    <div id="collManageUsersBox" class="sub-box">
+      <div style="font-weight:800; color:#0f2b5c; margin-bottom:8px;">🛡️ Admin Panel — Branch Name & Cashier Management</div>
+      <div id="mgmtBranchEditRow" class="panel-row" style="margin-bottom:10px; padding-bottom:10px; border-bottom:1px dashed #cbd5e1;">
+        <select id="mgmtBranchEditTarget" onchange="fillBranchEditInputs()"></select>
+        <input type="text" id="mgmtBranchCode" placeholder="Code (e.g. DHARAN)" style="width:130px;">
+        <input type="text" id="mgmtBranchName" placeholder="Branch Name (e.g. Dharan DCS)" style="width:190px;">
+        <button type="button" class="btn-add-pay" onclick="saveBranchName()">💾 Save Branch</button>
+      </div>
+      <div class="panel-row">
+        <select id="mgmtBranchSelect" onchange="renderMgmtUsersList()"></select>
+        <input type="hidden" id="mgmtOldUser">
+        <input type="text" id="mgmtNewUser" placeholder="User" style="width:135px;">
+        <input type="text" id="mgmtNewPwd" placeholder="Password" style="width:120px;">
+        <select id="mgmtNewRole">
+          <option value="cashier">Cashier</option>
+          <option value="branch_admin">Branch Admin</option>
+        </select>
+        <button type="button" class="btn-excel" onclick="saveBranchUser()">➕ Save User</button>
+        <button type="button" onclick="loadAuthConfigFromDrive()">☁️ Reload Drive</button>
+      </div>
+      <div id="mgmtUsersList" style="margin-top:8px; font-size:12.5px;"></div>
+    </div>
+
+    <div class="panel-row">
+      <label class="lbl">Consumer ID:</label>
+      <input type="text" id="collIdInput" placeholder="Consumer ID" oninput="collPairIdScno('id')" onkeydown="if(event.key==='Enter') collAddConsumer()">
+      <label class="lbl">SCNO:</label>
+      <input type="text" id="collScnoInput" placeholder="001.23.034" oninput="collPairIdScno('scno')" onkeydown="if(event.key==='Enter') collAddConsumer()">
+      <label class="lbl">Mode:</label>
+      <select id="collModeSelect">
+        <option value="Cash">Cash</option>
+        <option value="Cheque">Cheque</option>
+        <option value="Online">Online</option>
+      </select>
+      <button type="button" class="btn-add-pay" onclick="collAddConsumer()">➕ Add Consumer</button>
+      <button type="button" class="btn-clear" onclick="collClearList()">✖ Clear List</button>
+    </div>
+
+    <div id="collAlertMsg" style="margin-top:8px; font-weight:700; color:#b91c1c; min-height:20px;"></div>
+
+    <div class="mpower-title">Bill Payment Entry — List of Consumers</div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Consumer Id</th><th>Details</th><th>Consumer No.</th><th>Name</th>
+            <th class="num">Bill Amount</th><th class="num">Rebate</th><th class="num">Penalty</th>
+            <th class="num">Other Amt</th><th class="num">VAT Amt</th><th class="num">Cash Back</th>
+            <th class="num">Amount to be Paid</th><th class="no-print">Delete</th>
+          </tr>
+        </thead>
+        <tbody id="collTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="coll-summary-box">
+      <div class="coll-summary-row"><span>Total Consumers:</span><span id="collCount">0</span></div>
+      <div class="coll-summary-row"><span>Total Amount (Paid):</span><span id="collPaidTotal">0.00</span></div>
+      <div class="coll-summary-row"><span>Amount Furnished:</span><input type="number" step="0.01" id="collFurnishedInput" oninput="collRecalcSummary()"></div>
+      <div class="coll-summary-row" id="collDiffRow" style="display:none;"><span>Refund Amount:</span><span id="collExcessLabel">0.00</span></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">
+        <button type="button" class="btn-receipt" onclick="collSubmitAndPrint()">✅ Submit & Print</button>
+      </div>
+    </div>
+
+    <div id="collReportBox" style="display:none; margin-top:16px; padding-top:14px; border-top:1.5px solid #cbd5e1;">
+      <div class="panel-row" style="margin-bottom:10px;">
+        <label class="lbl">From Date:</label>
+        <input type="text" id="collRepDateInput" placeholder="12-POU-2083" style="width:125px;">
+        <span id="collRepBranchWrap">
+          <label class="lbl">Branch:</label>
+          <select id="collRepBranchInput"></select>
+        </span>
+        <label class="lbl">Cashier:</label>
+        <input type="text" id="collRepCashierInput" placeholder="All / नाम" style="width:115px;">
+        <button type="button" onclick="collRenderReport()">🔍 Report हेर्नुहोस्</button>
+        <button type="button" class="btn-clear" onclick="collRenderCancelledReport()">🚫 Cancelled Report</button>
+        <button type="button" class="btn-excel" onclick="collExportReportCsv()">📥 CSV/Excel</button>
+        <button type="button" class="btn-print" onclick="collPrintReport()">🖨️ Print</button>
+      </div>
+      <div id="collReportWrap" style="overflow-x:auto;"></div>
+    </div>
   </div>
-</div>
+
+  <div class="modal-overlay" id="collLoginModal">
+    <div class="modal-box" style="max-width:460px; padding:10px;">
+      <div class="mpower-login-shell">
+        <div class="mpower-login-top">
+          <img src="nea.png" alt="NEA" onerror="this.src='resil.png'; this.onerror=null;">
+          <div style="flex:1;">
+            <div class="m-h1">Nepal Electricity Authority</div>
+            <div style="font-size:11.5px; color:#dbe7f8;">DCS Collection Login Panel</div>
+          </div>
+          <button type="button" class="modal-close" onclick="document.getElementById('collLoginModal').style.display='none'">✖</button>
+        </div>
+        <div class="mpower-login-body">
+          <div class="login-mode-tabs">
+            <button type="button" id="loginTabUser" class="login-tab-btn active" onclick="setLoginMode('user')">👤 User Login</button>
+            <button type="button" id="loginTabAdmin" class="login-tab-btn" onclick="setLoginMode('admin')">🛡️ Admin Login</button>
+          </div>
+          <label>User id: <input type="text" id="collLoginUser" placeholder="User id"></label>
+          <label>Password: <input type="password" id="collLoginPass" placeholder="Password" onkeydown="if(event.key==='Enter') submitCollectionLogin()"></label>
+          <label id="loginBranchField">Branch: <select id="collLoginBranch"></select></label>
+          <label>Collection Date:
+            <div class="nep-date-row">
+              <select id="loginNepDay" required></select>
+              <select id="loginNepMonth" required></select>
+              <select id="loginNepYear" required></select>
+            </div>
+          </label>
+          <div id="collLoginErr" style="color:#dc2626; font-size:12.5px; font-weight:700;"></div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" onclick="document.getElementById('collLoginModal').style.display='none'" style="background:#64748b; color:#fff; padding:8px 14px; border:none; border-radius:6px; cursor:pointer; font-weight:700;">Cancel</button>
+            <button type="button" onclick="submitCollectionLogin()" style="background:#0f2b5c; color:#fff; padding:8px 20px; border:none; border-radius:6px; font-weight:700; cursor:pointer;">Go</button>
+          </div>
+        </div>
+        <div class="mpower-login-foot"><span>All DCS Branches</span><span>Server-Verified Auth</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="detailModal" onclick="if(event.target.id==='detailModal') this.style.display='none'">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 id="modalTitle" style="margin:0; color:var(--primary); font-size:16px;">Consumer Due Details</h3>
+        <button class="modal-close" onclick="document.getElementById('detailModal').style.display='none'">✖ बन्द गर्नुहोस्</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
 
 <script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbzJ2ObHmn4_zdGRU7o6XFhQvr6IPh7dQq9BuLSlYpmb350O9F3GV3trD-_woZag8HM/exec";
+  const scriptURL = "https://script.google.com/macros/s/AKfycbxiMn-2ckFqUnlbiL7vLFJgostn-A8YhHIOZWNDhbYeoOfu8-HH-j7UIB83gfj6Ri-P-A/exec";
+  const COLL_GS_URL = "https://script.google.com/macros/s/AKfycbzhmqf98skyS2tLlOwdV_Wlv7GNFjCqUYlbXEKA8HkeQtUG4gqjj8wrRgRtxERX3y_e/exec";
+  const COLLECTION_GS_URL = COLL_GS_URL;
 
-const scriptURL = "https://script.google.com/macros/s/AKfycbxiMn-2ckFqUnlbiL7vLFJgostn-A8YhHIOZWNDhbYeoOfu8-HH-j7UIB83gfj6Ri-P-A/exec";
+  const DRAFT_DB_NAME = "NEA_ConsData_DraftDB", DRAFT_STORE_NAME = "draftStore";
+  const COLL_LOG_KEY = "neaCollectionCsvLogs";
+  const COLL_CANCEL_LOG_KEY = "neaCollectionCancelledLogs";
+  const COLL_PAID_KEY = "neaCollectionPaidKeys";
+  const COLL_SEQ_KEY = "neaCollectionRcptSeq";
+  const COLL_DRIVE_QUEUE_KEY = "neaCollectionDriveQueue";
+  const COLL_BRANCHES_CACHE_KEY = "neaBranchesCache";
+  const COLL_USERS_CACHE_KEY = "neaUsersCache";
+  const NEP_MONTHS = ["BAI","JST","ASR","SHR","BDR","ASJ","KRT","MRG","POU","MAG","FAL","CHT"];
+  const NEP_MONTH_NUM = { BAI:"01", JST:"02", ASR:"03", SHR:"04", BDR:"05", ASJ:"06", KRT:"07", MRG:"08", POU:"09", MAG:"10", FAL:"11", CHT:"12" };
 
-const RECONNECTION_CHARGE_AMT = 847.50;
-const DRAFT_DB_NAME = "NEA_ConsData_DraftDB";
-const DRAFT_STORE_NAME = "draftStore";
+  let collBranches = [
+    ["DHARAN","Dharan DCS"],["ITAHARI","Itahari DCS"],["BIRATNAGAR","Biratnagar DCS"],["DAMAK","Damak DCS"],
+    ["BIRTAMOD","Birtamod DCS"],["INARUWA","Inaruwa DCS"],["DHANKUTA","Dhankuta DCS"],["KHANDBARI","Khandbari DCS"],
+    ["BHOJPUR","Bhojpur DCS"],["TERHATHUM","Terhathum DCS"],["GAIGHAT","Gaighat DCS"],["RAJBIRAJ","Rajbiraj DCS"],
+    ["LAHAN","Lahan DCS"],["JANAKPUR","Janakpur DCS"],["MALANGWA","Malangwa DCS"],["GAUR","Gaur DCS"],
+    ["BIRGUNJ","Birgunj DCS"],["HETAUDA","Hetauda DCS"],["BHARATPUR","Bharatpur DCS"],["POKHARA","Pokhara DCS"],
+    ["BUTWAL","Butwal DCS"],["NEPALGUNJ","Nepalgunj DCS"],["SURKHET","Surkhet DCS"],["DHANGADHI","Dhangadhi DCS"]
+  ];
+  let collUsersList = [];
+  let sessionCreds = { user: "", pwd: "" };
+  let loginMode = "user";
 
-let paymentRecords = [];
-let historyRecords = [];
-let historyHeaders = [];
+  let paymentRecords = [], paymentDates = [], latestPaymentDate = "", loadLookupMap = new Map();
+  let collActiveUser = null, collActiveRole = "cashier", collActiveBranch = "Dharan DCS", collActiveDate = "", collItems = [];
 
-let paymentDates = [];
-let historyDates = [];
-let latestPaymentDate = "";
-let loadLookupMap = new Map();
-
-let currentDueExportRows = [];
-let currentIsDisconnection = false;
-let renderedRowCount = 0;
-let mode = "";
-
-
-function toggleStaffDropdown() {
-  let menu = document.getElementById("staffDropdownMenu");
-  if (menu) menu.classList.toggle("open");
-}
-
-function getSelectedStaffList() {
-  let checked = [];
-  document.querySelectorAll("#staffDropdownMenu input[type='checkbox']:checked").forEach(cb => {
-    checked.push(cb.value);
-  });
-  return checked;
-}
-
-function updateStaffDropdownLabel() {
-  let selected = getSelectedStaffList();
-  let lbl = document.getElementById("staffDropdownLabel");
-  if (!lbl) return;
-  if (selected.length === 0) {
-    lbl.textContent = "-- कर्मचारी छान्नुहोस् (२/३ जना) --";
-  } else {
-    lbl.textContent = selected.join(", ");
-    lbl.title = selected.join(", ");
+  function yieldToBrowser() { return new Promise(r => setTimeout(r, 0)); }
+  function setSignalLed(state) {
+    const led = document.getElementById("dataSignalLed");
+    if (!led) return;
+    led.classList.remove("led-red", "led-orange", "led-green");
+    led.classList.add(state === "green" ? "led-green" : state === "orange" ? "led-orange" : "led-red");
   }
-}
 
-document.addEventListener("click", function() {
-  let menu = document.getElementById("staffDropdownMenu");
-  if (menu) menu.classList.remove("open");
-});
-
-function setSignalLed(state) {
-  let led = document.getElementById("dataSignalLed");
-  if (!led) return;
-  led.classList.remove("led-red", "led-orange", "led-green");
-  if (state === "green") {
-    led.classList.add("led-green");
-  } else if (state === "orange") {
-    led.classList.add("led-orange");
-  } else {
-    led.classList.add("led-red");
+  function parseFineOrRebate(raw, due) {
+    const n = parseFloat((raw || "0").replace(/[% ,]/g, "")) || 0;
+    if (n < 0 || Math.abs(n - 0.5) < 0.001 || Math.abs(n - 2) < 0.001) {
+      const p = -Math.abs(n);
+      return { pct: p, label: p + "%", amount: (due * p) / 100, isRebate: true };
+    }
+    if (n > 0) return { pct: n, label: "+" + n + "%", amount: (due * n) / 100, isRebate: false };
+    return { pct: 0, label: "0%", amount: 0, isRebate: false };
   }
-}
 
-
-function openDraftDB() {
-  return new Promise((resolve, reject) => {
-    if (!window.indexedDB) return reject("No IndexedDB");
-    let req = indexedDB.open(DRAFT_DB_NAME, 1);
-    req.onupgradeneeded = e => {
-      let db = e.target.result;
-      if (!db.objectStoreNames.contains(DRAFT_STORE_NAME)) {
-        db.createObjectStore(DRAFT_STORE_NAME);
-      }
-    };
-    req.onsuccess = e => resolve(e.target.result);
-    req.onerror = e => reject(e);
-  });
-}
-
-async function saveDraftToBrowser(payload) {
-  try {
-    let db = await openDraftDB();
-    let tx = db.transaction(DRAFT_STORE_NAME, "readwrite");
-    tx.objectStore(DRAFT_STORE_NAME).put(payload, "latestConsData");
-  } catch (e) {}
-}
-
-async function loadDraftFromBrowser() {
-  try {
-    let db = await openDraftDB();
-    return await new Promise((resolve) => {
-      let tx = db.transaction(DRAFT_STORE_NAME, "readonly");
-      let req = tx.objectStore(DRAFT_STORE_NAME).get("latestConsData");
-      req.onsuccess = () => resolve(req.result || null);
-      req.onerror = () => resolve(null);
-    });
-  } catch (e) {
-    return null;
+  function parseCsvLineSafe(line) {
+    const out = []; let cur = "", q = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+      else if (ch === "," && !q) { out.push(cur); cur = ""; }
+      else cur += ch;
+    }
+    out.push(cur); return out;
   }
-}
 
-function isNoiseLabel(text) {
-  if (!text) return true;
-  let lower = text.toLowerCase().trim();
-  if (!lower) return true;
-  if (lower.includes("has old")) return true;
-  if (lower === "vat" || lower.includes("vat ")) return true;
-  if (lower.includes("cash back") || lower.includes("cashback")) return true;
-  return false;
-}
-
-function parseFineOrRebate(rawVal, dueAmt) {
-  let num = parseFloat((rawVal || "0").replace(/[% ,]/g, "")) || 0;
-  if (num < 0 || Math.abs(num - 0.5) < 0.001 || Math.abs(num - 2) < 0.001) {
-    let pct = -Math.abs(num);
-    let amt = (dueAmt * pct) / 100;
-    return {
-      pct: pct,
-      label: pct + "%",
-      amount: amt,
-      isRebate: true
-    };
+  async function parseCsvWithHeaderAsync(txt) {
+    const lines = txt.split(/\r?\n/), headers = lines[0]?.trim() ? parseCsvLineSafe(lines[0]).map(h => h.trim()) : [], rows = [];
+    for (let i = 1; i < lines.length; i++) {
+      if (lines[i].trim()) rows.push(parseCsvLineSafe(lines[i].trim()));
+      if (i % 3000 === 0) await yieldToBrowser();
+    }
+    return { headers, rows };
   }
-  if (num > 0) {
-    let amt = (dueAmt * num) / 100;
-    return {
-      pct: num,
-      label: "+" + num + "%",
-      amount: amt,
-      isRebate: false
-    };
-  }
-  return { pct: 0, label: "0%", amount: 0, isRebate: false };
-}
 
-function parseCsvWithHeader(csvText) {
-  let lines = csvText.split(/\r?\n/);
-  let headers = [];
-  let rows = [];
-  if (lines.length > 0 && lines[0].trim()) {
-    headers = lines[0].split(",").map(h => h.trim());
-  }
-  for (let i = 1; i < lines.length; i++) {
-    let line = lines[i].trim();
-    if (!line) continue;
-    rows.push(line.split(","));
-  }
-  return { headers, rows };
-}
-
-function applyDriveDataToMemory(data) {
-  paymentRecords = [];
-  historyRecords = [];
-  historyHeaders = [];
-  loadLookupMap.clear();
-  let pDateSet = new Set();
-  let hDateSet = new Set();
-
-  if (data.paymentFiles && data.paymentFiles.length > 0) {
-    data.paymentFiles.forEach(f => {
-      pDateSet.add(f.fileDate);
-      let parsed = parseCsvWithHeader(f.csv);
-      for (let i = 0; i < parsed.rows.length; i++) {
-        paymentRecords.push({
-          cols: parsed.rows[i],
-          fileName: f.fileName,
-          fileDate: f.fileDate
-        });
-      }
+  function openDraftDB() {
+    return new Promise((res, rej) => {
+      if (!window.indexedDB) return rej();
+      const req = indexedDB.open(DRAFT_DB_NAME, 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(DRAFT_STORE_NAME)) db.createObjectStore(DRAFT_STORE_NAME);
+      };
+      req.onsuccess = e => res(e.target.result);
+      req.onerror = e => rej(e);
     });
   }
+  async function saveDraftToBrowser(p) { try { const db = await openDraftDB(); db.transaction(DRAFT_STORE_NAME, "readwrite").objectStore(DRAFT_STORE_NAME).put(p, "latestConsData"); } catch (_) {} }
+  async function loadDraftFromBrowser() { try { const db = await openDraftDB(); return await new Promise(res => { const r = db.transaction(DRAFT_STORE_NAME, "readonly").objectStore(DRAFT_STORE_NAME).get("latestConsData"); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); } catch (_) { return null; } }
 
-  if (data.historyFiles && data.historyFiles.length > 0) {
-    data.historyFiles.forEach(f => {
-      hDateSet.add(f.fileDate);
-      let parsed = parseCsvWithHeader(f.csv);
-      if (parsed.headers.length > historyHeaders.length) {
-        historyHeaders = parsed.headers;
-      }
-      for (let i = 0; i < parsed.rows.length; i++) {
-        let cols = parsed.rows[i];
-        historyRecords.push({
-          cols: cols,
-          headers: parsed.headers,
-          fileName: f.fileName,
-          fileDate: f.fileDate
-        });
-
-        let rId = cols[0]?.trim();
-        let rScno = cols[1]?.trim().toLowerCase();
-        let rLoad = cols[13]?.trim();
-        if (rLoad) {
-          if (rScno) loadLookupMap.set("SCNO:" + rScno, rLoad);
-          if (rId) loadLookupMap.set("ID:" + rId, rLoad);
-        }
-      }
-    });
-  }
-
-  paymentDates = Array.from(pDateSet);
-  historyDates = Array.from(hDateSet);
-  latestPaymentDate = paymentDates.length > 0 ? paymentDates[paymentDates.length - 1] : "";
-
-  let repDateSel = document.getElementById("reportFileDateSelect");
-  repDateSel.innerHTML = "<option value=''>-- All RDG Files (" + historyDates.length + " files) --</option>";
-  historyDates.forEach(d => {
-    let opt = document.createElement("option");
-    opt.value = d;
-    opt.text = d;
-    repDateSel.appendChild(opt);
-  });
-
-  populateDueFilters();
-}
-
-async function initAndSyncData() {
-  setSignalLed("red");
-
-  let cachedDraft = await loadDraftFromBrowser();
-  let hasDataLoaded = false;
-
-  if (cachedDraft && (cachedDraft.paymentFiles || cachedDraft.historyFiles)) {
-    applyDriveDataToMemory(cachedDraft);
-    if (paymentRecords.length > 0 || historyRecords.length > 0) {
-      hasDataLoaded = true;
+  async function applyDriveDataToMemory(data) {
+    let np = [], nl = new Map(), pd = new Set();
+    for (const f of (data.paymentFiles || [])) {
+      pd.add(f.fileDate);
+      const p = await parseCsvWithHeaderAsync(f.csv);
+      p.rows.forEach(cols => np.push({ cols, fileName: f.fileName || "", fileDate: f.fileDate }));
     }
-  }
-
-  setSignalLed("orange");
-
-  fetch(scriptURL)
-    .then(r => {
-      if (!r.ok) throw "Google Drive Server Error";
-      return r.json();
-    })
-    .then(data => {
-      if (!data.error && (data.paymentFiles || data.historyFiles)) {
-        applyDriveDataToMemory(data);
-        saveDraftToBrowser(data);
-        if (paymentRecords.length > 0 || historyRecords.length > 0) {
-          setSignalLed("green");
-        } else {
-          setSignalLed("red");
-        }
-      } else {
-        setSignalLed(hasDataLoaded ? "green" : "red");
-      }
-    })
-    .catch(e => {
-      console.error("Background Sync Error:", e);
-      setSignalLed(hasDataLoaded ? "green" : "red");
-    });
-}
-initAndSyncData();
-
-function populateDueFilters() {
-  let dueFileSel = document.getElementById("dueFileDateSelect");
-  let prevSelected = dueFileSel.value;
-  dueFileSel.innerHTML = "";
-  if (paymentDates.length === 0) {
-    dueFileSel.innerHTML = "<option value=''>-- No Payment File --</option>";
-  } else {
-    for (let i = paymentDates.length - 1; i >= 0; i--) {
-      let d = paymentDates[i];
-      let opt = document.createElement("option");
-      opt.value = d;
-      opt.text = (i === paymentDates.length - 1) ? d + " (Latest)" : d;
-      dueFileSel.appendChild(opt);
-    }
-    if (prevSelected && paymentDates.includes(prevSelected)) {
-      dueFileSel.value = prevSelected;
-    }
-  }
-
-  let monthSet = new Set();
-  for (let i = 0; i < paymentRecords.length; i++) {
-    let m = paymentRecords[i].cols[5]?.trim();
-    if (m && !isNoiseLabel(m)) {
-      monthSet.add(m);
-    }
-  }
-
-  let dueMonthSel = document.getElementById("dueMonthSelect");
-  let prevMonth = dueMonthSel.value;
-  dueMonthSel.innerHTML = "<option value=''>-- All Due Months (सबै महिना) --</option>";
-  Array.from(monthSet).sort().forEach(m => {
-    let opt = document.createElement("option");
-    opt.value = m;
-    opt.text = m;
-    dueMonthSel.appendChild(opt);
-  });
-  if (prevMonth) dueMonthSel.value = prevMonth;
-}
-
-function populateYearMonthSelects(){
-  let yearSel = document.getElementById("yearSelect");
-  yearSel.innerHTML = "<option value=''>-- Select Year --</option>";
-  for(let y=2083;y<=2125;y++){
-    let opt = document.createElement("option");
-    opt.value = String(y);
-    opt.text = String(y);
-    yearSel.appendChild(opt);
-  }
-
-  let monthOptionsHtml = "<option value=''>-- Select Month --</option>";
-  for(let m=1;m<=12;m++){
-    monthOptionsHtml += "<option value='"+m+"'>Month-"+m+"</option>";
-  }
-
-  document.getElementById("monthASelect").innerHTML = monthOptionsHtml;
-  document.getElementById("monthBSelect").innerHTML = monthOptionsHtml;
-}
-
-document.addEventListener("DOMContentLoaded",function(){
-  let areaSel = document.getElementById("areaSelect");
-  let dueAreaSel = document.getElementById("dueAreaSelect");
-  
-  areaSel.innerHTML = "<option value=''>-- Select Area --</option>";
-  dueAreaSel.innerHTML = "<option value=''>-- All Areas (सबै Area) --</option>";
-
-  for(let i=1;i<=18;i++){
-    let val = String(i).padStart(3,"0");
-    
-    let opt1 = document.createElement("option");
-    opt1.value = val;
-    opt1.text = val;
-    areaSel.appendChild(opt1);
-
-    let opt2 = document.createElement("option");
-    opt2.value = val;
-    opt2.text = val;
-    dueAreaSel.appendChild(opt2);
-  }
-
-  let routeSel = document.getElementById("routeSelect");
-  let routeDefault = document.createElement("option");
-  routeDefault.value = "";
-  routeDefault.text = "-- Select Route --";
-  routeSel.appendChild(routeDefault);
-  for(let i=1;i<=29;i++){
-    let opt = document.createElement("option");
-    opt.value = String(i);
-    opt.text = "Route-"+i;
-    routeSel.appendChild(opt);
-  }
-
-  populateYearMonthSelects();
-});
-
-function openMenu(m, el){
-  mode = m;
-  document.getElementById("homeContainer").style.display = "none";
-  document.getElementById("homeBtn").innerHTML = "⬅ Back / Home";
-
-  if (el) {
-    document.getElementById("selectedMenu").style.display = "flex";
-    document.getElementById("selectedMenu").style.justifyContent = "space-between";
-    document.getElementById("selectedMenu").style.alignItems = "center";
-    document.getElementById("selectedMenu").innerHTML = 
-      el.outerHTML + "<button class='btn-clear' onclick='goHome()'>⬅ Back</button>";
-  }
-
-  document.getElementById("searchPanel").style.display="none";
-  document.getElementById("reportPanel").style.display="none";
-  document.getElementById("dueReportPanel").style.display="none";
-  document.getElementById("output").innerHTML="";
-  document.getElementById("detailModal").style.display="none";
-  currentDueExportRows = [];
-  currentIsDisconnection = false;
-
-  document.getElementById("idSearch").value="";
-  document.getElementById("scnoSearch").value="";
-
-  if(m==="payment" || m==="history"){
-    document.getElementById("searchPanel").style.display="block";
-    let dateSel = document.getElementById("searchFileDateSelect");
-    let dates = (m === "payment") ? paymentDates : historyDates;
-    dateSel.innerHTML = "<option value=''>-- All Dates (" + dates.length + " files) --</option>";
-    dates.forEach(d => {
-      let opt = document.createElement("option");
-      opt.value = d;
-      opt.text = d;
-      dateSel.appendChild(opt);
-    });
-  }
-
-  if(m==="report"){
-    document.getElementById("reportPanel").style.display="block";
-    clearReport();
-  }
-
-  if(m==="dueReport"){
-    document.getElementById("dueReportPanel").style.display="block";
-    clearDueReport();
-  }
-
-  if(m==="Test App"){
-    document.getElementById("output").innerHTML="<div class='table-box'><p>यो सुविधा निर्माणको क्रममा छ।</p></div>";
-  }
-}
-
-function goHome(){
-  mode="";
-  currentDueExportRows = [];
-  currentIsDisconnection = false;
-  document.getElementById("homeBtn").innerHTML = "🏠 Home";
-  document.getElementById("output").innerHTML="";
-  document.getElementById("detailModal").style.display="none";
-  document.getElementById("searchPanel").style.display="none";
-  document.getElementById("reportPanel").style.display="none";
-  document.getElementById("dueReportPanel").style.display="none";
-  document.getElementById("idSearch").value="";
-  document.getElementById("scnoSearch").value="";
-
-  document.getElementById("homeContainer").style.display="block";
-  document.getElementById("selectedMenu").style.display="none";
-  document.getElementById("selectedMenu").innerHTML="";
-}
-
-function extractLeadingNumber(str){
-  if(!str) return NaN;
-  let m = String(str).trim().match(/^(\d+)/);
-  return m ? parseInt(m[1],10) : NaN;
-}
-
-function matchTargetCondition(amount, op, target) {
-  if (target === null || isNaN(target)) return true;
-  if (op === ">=") return amount >= target;
-  if (op === ">")  return amount > target;
-  if (op === "=")  return Math.abs(amount - target) < 0.01;
-  if (op === "<")  return amount < target;
-  if (op === "<=") return amount <= target;
-  return true;
-}
-
-
-function generateDueReport(isDisconnection) {
-  currentIsDisconnection = isDisconnection;
-  let selectedFileDate = document.getElementById("dueFileDateSelect").value;
-  let areaVal = document.getElementById("dueAreaSelect").value.trim();
-  let dueMonthVal = document.getElementById("dueMonthSelect").value.trim();
-  let operatorVal = document.getElementById("dueOperator").value;
-  let targetAmtStr = document.getElementById("dueTargetAmt").value.trim();
-  let targetAmt = targetAmtStr !== "" ? parseFloat(targetAmtStr) : null;
-
-  let defaultStatus = document.getElementById("disconnStatusInput")?.value.trim() || "लाइन काटिएको";
-  let typedDate = document.getElementById("disconnDateInput")?.value.trim() || "";
-  let defaultDate = typedDate || selectedFileDate;
-
-  if (paymentRecords.length === 0) {
-    document.getElementById("output").innerHTML = "<div class='table-box'><p>डेटा उपलब्ध छैन।</p></div>";
-    return;
-  }
-
-  if (!selectedFileDate) {
-    document.getElementById("output").innerHTML = "<div class='table-box'><p>कुनै Payment CSV फाइल उपलब्ध छैन।</p></div>";
-    return;
-  }
-
-  let groupedMap = new Map();
-
-  for (let i = 0; i < paymentRecords.length; i++) {
-    let item = paymentRecords[i];
-    if (item.fileDate !== selectedFileDate) continue;
-
-    let r = item.cols;
-    let scno = r[0]?.trim() || "";
-    let id = r[1]?.trim() || "";
-    let name = r[2]?.trim() || "";
-    let rawMonthLabel = r[5]?.trim() || "";
-
-    if (areaVal) {
-      let parts = scno.split(".");
-      let areaNum = extractLeadingNumber(parts[0]);
-      if (areaNum !== parseInt(areaVal, 10)) continue;
-    }
-
-    if (dueMonthVal && rawMonthLabel !== dueMonthVal) continue;
-
-    let dueAmt = parseFloat((r[8] || "0").replace(/,/g, "")) || 0;
-    let adj = parseFineOrRebate(r[10], dueAmt);
-    let rowTotal = dueAmt + adj.amount;
-
-    let key = scno.toLowerCase() + "|" + id;
-    if (!groupedMap.has(key)) {
-      let loadVal = loadLookupMap.get("SCNO:" + scno.toLowerCase()) || loadLookupMap.get("ID:" + id) || "-";
-      groupedMap.set(key, {
-        scno: scno,
-        id: id,
-        name: name,
-        load: loadVal,
-        cleanMonths: [],
-        allRows: [],
-        hasOldDueOrMulti: false,
-        dueAmt: 0,
-        adjAmt: 0,
-        baseTotal: 0
+    for (const f of (data.historyFiles || [])) {
+      const p = await parseCsvWithHeaderAsync(f.csv);
+      p.rows.forEach(cols => {
+        const id = cols[0]?.trim(), s = cols[1]?.trim().toLowerCase(), ld = cols[13]?.trim();
+        if (ld) { if (s) nl.set("SCNO:" + s, ld); if (id) nl.set("ID:" + id, ld); }
       });
     }
+    paymentRecords = np;
+    loadLookupMap = nl;
+    paymentDates = [...pd];
+    latestPaymentDate = paymentDates[paymentDates.length - 1] || "";
+  }
 
-    let entry = groupedMap.get(key);
-    
-    if (rawMonthLabel && !isNoiseLabel(rawMonthLabel)) {
-      if (!entry.cleanMonths.includes(rawMonthLabel)) {
-        entry.cleanMonths.push(rawMonthLabel);
-      }
-    } else if (rawMonthLabel && rawMonthLabel.toLowerCase().includes("old")) {
-      entry.hasOldDueOrMulti = true;
+  async function initAndSyncData() {
+    setSignalLed("red");
+    const cached = await loadDraftFromBrowser();
+    let has = false;
+    if (cached && (cached.paymentFiles || cached.historyFiles)) {
+      await applyDriveDataToMemory(cached);
+      has = paymentRecords.length > 0;
     }
-
-    entry.allRows.push({
-      label: rawMonthLabel || "-",
-      dueAmt: dueAmt,
-      pctLabel: adj.label,
-      isRebate: adj.isRebate,
-      adjAmt: adj.amount,
-      total: rowTotal
-    });
-
-    if (entry.allRows.length > 1 || entry.cleanMonths.length > 1) {
-      entry.hasOldDueOrMulti = true;
-    }
-
-    entry.dueAmt += dueAmt;
-    entry.adjAmt += adj.amount;
-    entry.baseTotal += rowTotal;
-  }
-
-  currentDueExportRows = [];
-  let sumDue = 0;
-  let sumAdj = 0;
-  let sumReconn = 0;
-  let grandTotal = 0;
-
-  let reconnPerConsumer = isDisconnection ? RECONNECTION_CHARGE_AMT : 0;
-
-  groupedMap.forEach(entry => {
-    if (targetAmt !== null && !isNaN(targetAmt)) {
-      if (!entry.hasOldDueOrMulti) return;
-      if (!matchTargetCondition(entry.baseTotal, operatorVal, targetAmt)) return;
-    }
-
-    let finalTotal = entry.baseTotal + reconnPerConsumer;
-
-    let singleMonthDisplay = entry.cleanMonths.length > 0 
-      ? entry.cleanMonths[0] 
-      : (entry.allRows.length > 0 ? entry.allRows[0].label : "-");
-
-    let hasMoreDetails = entry.allRows.length > 1 || entry.cleanMonths.length === 0;
-
-    sumDue += entry.dueAmt;
-    sumAdj += entry.adjAmt;
-    sumReconn += reconnPerConsumer;
-    grandTotal += finalTotal;
-
-    currentDueExportRows.push({
-      checked: false,
-      scno: entry.scno,
-      id: entry.id,
-      name: entry.name,
-      load: entry.load,
-      statusText: defaultStatus,
-      dateText: defaultDate,
-      singleMonth: singleMonthDisplay,
-      hasMoreDetails: hasMoreDetails,
-      allRows: entry.allRows,
-      dueAmt: entry.dueAmt,
-      adjAmt: entry.adjAmt,
-      reconnAmt: reconnPerConsumer,
-      total: finalTotal
-    });
-  });
-
-  let reportTitle = isDisconnection 
-    ? "⚡ NEA Dharan DCS - Disconnection Consumer List" 
-    : "📊 NEA Dharan DCS - Due Consumer Report";
-
-  let targetNote = (targetAmt !== null && !isNaN(targetAmt)) 
-    ? (operatorVal + " " + targetAmt + " (Old Due /महिना)") 
-    : "All";
-
-  let html = "<div class='table-box'>";
-  html += "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;'>";
-  html += "<div>";
-  html += "<h3 style='margin:0; color:" + (isDisconnection ? "#b71c1c" : "#1e4278") + ";'>" + reportTitle + "</h3>";
-  html += "<small style='color:#4a5568;'>File Date: <b>" + selectedFileDate + "</b> | Area: <b>" + (areaVal || "All") + "</b> | Due Month: <b>" + (dueMonthVal || "All") + "</b> | Target: <b>" + targetNote + "</b> | जम्मा: <b>" + currentDueExportRows.length + "</b>" + (isDisconnection ? " | टिक लगाइएका: <b id='checkedCountBadge' style='color:#b71c1c;'>0</b>" : "") + "</small>";
-  html += "</div>";
-  html += "<div class='no-print' style='display:flex; flex-wrap:wrap; gap:6px;'>";
-  html += "<button class='btn-excel' onclick='exportDueToExcel()'>📥 Excel Download (" + currentDueExportRows.length + ")</button>";
-  if (isDisconnection) {
-    html += "<button class='btn-receipt' onclick='printSelectedReceipts()'>🧾 रसिद Print </button>";
-    html += "<button class='btn-print' onclick='printSelectedBulkTable()'>🖨️ एकमुष्ट (Check Mark Data) Print</button>";
-  } else {
-    html += "<button class='btn-print' onclick='window.print()'>🖨️ Print</button>";
-  }
-  html += "</div>";
-  html += "</div>";
-
-  if (currentDueExportRows.length === 0) {
-    html += "<p>छानिएको मापदण्ड अनुसार कुनै Consumer भेटिएन।</p></div>";
-    document.getElementById("output").innerHTML = html;
-    return;
-  }
-
-  let initialLimit = Math.min(250, currentDueExportRows.length);
-  renderedRowCount = initialLimit;
-
-  let tableParts = [];
-  tableParts.push("<table id='dueTable'><thead><tr>");
-  if (isDisconnection) {
-    tableParts.push("<th class='chk-cell no-print'><input type='checkbox' class='chk-box' id='selectAllChk' title='सबै छान्नुहोस्' onclick='toggleAllChecks(this.checked)'></th>");
-  }
-  tableParts.push("<th>S.N.</th><th>SCNO</th><th>ID</th><th>NAME</th><th>LOAD</th><th>DUE MONTH</th>");
-  tableParts.push("<th class='num'>DUE AMT</th><th class='num'>FINE / REBATE</th>");
-  if (isDisconnection) {
-    tableParts.push("<th class='num'>RECONNECTION CHARGE</th>");
-    tableParts.push("<th>STATUS (स्थिति / मिति)</th>");
-  }
-  tableParts.push("<th class='num'>TOTAL AMOUNT</th></tr></thead><tbody id='dueTableBody'>");
-
-  tableParts.push(buildDueRowsHtml(0, initialLimit, isDisconnection));
-
-  let footColspan = isDisconnection ? 7 : 6;
-  tableParts.push("</tbody><tfoot><tr style='background:#e6edf5; font-weight:bold;'>");
-  tableParts.push("<td colspan='" + footColspan + "' style='text-align:right;'>कुल जम्मा (All " + currentDueExportRows.length + " Consumers) :</td>");
-  tableParts.push("<td class='num'>" + sumDue.toFixed(2) + "</td>");
-  tableParts.push("<td class='num'>" + sumAdj.toFixed(2) + "</td>");
-  if (isDisconnection) {
-    tableParts.push("<td class='num'>" + sumReconn.toFixed(2) + "</td>");
-    tableParts.push("<td></td>");
-  }
-  tableParts.push("<td class='num'>" + grandTotal.toFixed(2) + "</td>");
-  tableParts.push("</tr></tfoot></table>");
-
-  if (currentDueExportRows.length > initialLimit) {
-    tableParts.push("<div id='loadMoreBox' class='no-print' style='margin-top:12px; text-align:center;'>");
-    tableParts.push("<button onclick='loadMoreDueRows()'>⬇️ थप रेकर्ड देखाउनुहोस् (Showing " + initialLimit + " of " + currentDueExportRows.length + ")</button>");
-    tableParts.push("</div>");
-  }
-
-  tableParts.push("</div>");
-  document.getElementById("output").innerHTML = html + tableParts.join("");
-}
-
-function buildDueRowsHtml(startIdx, endIdx, isDisconnection) {
-  let buf = [];
-  for (let idx = startIdx; idx < endIdx; idx++) {
-    let row = currentDueExportRows[idx];
-    let lensHtml = row.hasMoreDetails 
-      ? "<span class='lens-btn' title='विस्तृत विवरण हेर्नुहोस्' onclick='openMonthDetails(" + idx + ")'>🔍</span>" 
-      : "";
-
-    let adjDisplay = row.adjAmt.toFixed(2);
-    if (row.allRows.length === 1 && row.allRows[0].pctLabel !== "0%") {
-      let cls = row.allRows[0].isRebate ? "pct-rebate" : "pct-fine";
-      adjDisplay += " <small class='" + cls + "'>(" + row.allRows[0].pctLabel + ")</small>";
-    }
-
-    buf.push("<tr id='dueRow_" + idx + "' class='" + (row.checked ? "row-checked" : "") + "'>");
-    if (isDisconnection) {
-      buf.push("<td class='chk-cell no-print'><input type='checkbox' class='chk-box' " + (row.checked ? "checked" : "") + " onchange='toggleRowCheck(" + idx + ", this.checked)'></td>");
-    }
-    buf.push("<td>" + (idx + 1) + "</td>");
-    buf.push("<td>" + row.scno + "</td>");
-    buf.push("<td>" + row.id + "</td>");
-    buf.push("<td>" + row.name + "</td>");
-    buf.push("<td>" + row.load + "</td>");
-    buf.push("<td><b>" + row.singleMonth + "</b>" + lensHtml + "</td>");
-    buf.push("<td class='num'>" + row.dueAmt.toFixed(2) + "</td>");
-    buf.push("<td class='num'>" + adjDisplay + "</td>");
-    if (isDisconnection) {
-      buf.push("<td class='num'>" + row.reconnAmt.toFixed(2) + "</td>");
-      buf.push("<td>" +
-        "<input type='text' class='status-inline-input' value='" + escapeHtmlAttr(row.statusText) + "' placeholder='Status' onchange='updateRowStatus(" + idx + ", this.value)' style='margin-bottom:3px;'><br>" +
-        "<input type='text' class='status-inline-input row-date-inp' value='" + escapeHtmlAttr(row.dateText) + "' placeholder='L मिति' onchange='updateRowDate(" + idx + ", this.value)'>" +
-      "</td>");
-    }
-    buf.push("<td class='num'><b>" + row.total.toFixed(2) + "</b></td>");
-    buf.push("</tr>");
-  }
-  return buf.join("");
-}
-
-function escapeHtmlAttr(str) {
-  return String(str || "").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-
-function toggleRowCheck(idx, isChecked) {
-  if (currentDueExportRows[idx]) {
-    currentDueExportRows[idx].checked = isChecked;
-    let tr = document.getElementById("dueRow_" + idx);
-    if (tr) {
-      if (isChecked) tr.classList.add("row-checked");
-      else tr.classList.remove("row-checked");
-    }
-    updateCheckedBadge();
-  }
-}
-
-function toggleAllChecks(isChecked) {
-  for (let i = 0; i < currentDueExportRows.length; i++) {
-    currentDueExportRows[i].checked = isChecked;
-  }
-  document.querySelectorAll("#dueTableBody input[type='checkbox']").forEach(chk => {
-    chk.checked = isChecked;
-  });
-  document.querySelectorAll("#dueTableBody tr").forEach(tr => {
-    if (isChecked) tr.classList.add("row-checked");
-    else tr.classList.remove("row-checked");
-  });
-  updateCheckedBadge();
-}
-
-function updateCheckedBadge() {
-  let badge = document.getElementById("checkedCountBadge");
-  if (!badge) return;
-  let cnt = currentDueExportRows.filter(r => r.checked).length;
-  badge.textContent = cnt;
-}
-
-function updateRowStatus(idx, val) {
-  if (currentDueExportRows[idx]) currentDueExportRows[idx].statusText = val.trim();
-}
-
-function updateRowDate(idx, val) {
-  if (currentDueExportRows[idx]) currentDueExportRows[idx].dateText = val.trim();
-}
-
-function syncTypedDateToRows() {
-  let dt = document.getElementById("disconnDateInput")?.value.trim() || "";
-  if (!dt) return;
-  currentDueExportRows.forEach(r => { r.dateText = dt; });
-  document.querySelectorAll("#dueTableBody .row-date-inp").forEach(inp => {
-    inp.value = dt;
-  });
-}
-
-function applyGlobalStatusAndDate() {
-  let st = document.getElementById("disconnStatusInput")?.value.trim() || "";
-  let dt = document.getElementById("disconnDateInput")?.value.trim() || "";
-  currentDueExportRows.forEach(r => {
-    if (st) r.statusText = st;
-    if (dt) r.dateText = dt;
-  });
-  if (mode === "dueReport" && currentDueExportRows.length > 0 && currentIsDisconnection) {
-    generateDueReport(true);
-  }
-}
-
-
-function printSelectedReceipts() {
-  let checkedRows = currentDueExportRows.filter(r => r.checked);
-  if (checkedRows.length === 0) {
-    alert("कृपया रसिद प्रिन्ट गर्नको लागि पहिले ग्राहकको बायाँपट्टिको Check Box मा टिक लगाउनुहोस्।");
-    return;
-  }
-
-  let globalStatus = document.getElementById("disconnStatusInput")?.value.trim() || "लाइन काटिएको";
-  let typedDate = document.getElementById("disconnDateInput")?.value.trim() || "";
-  let fallbackDate = document.getElementById("dueFileDateSelect").value || "";
-  const logo = "nea.png";
-
-  let html = `<html><head><meta charset="UTF-8"><title>लाईन काटिएको रसिद</title>
-  <style>
-  @page {
-    size: A4;
-    margin: 5mm;
-  }
-  body {
-    font-family: 'Times New Roman', Arial, sans-serif;
-    margin: 0;
-  }
-  .receipt {
-    padding: 8px;
-    box-sizing: border-box;
-    min-height: 85mm;
-    page-break-inside: avoid;
-    break-inside: avoid;
-  }
-  .header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .header-left {
-    display: flex;
-    align-items: center;
-    margin-left: 9mm;
-  }
-  .header img {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-  .title {
-    text-align: center;
-    width: 100%;
-    font-weight: bold;
-    font-size: 16px;
-  }
-  .date-box {
-    font-size: 12px;
-    white-space: nowrap;
-    font-weight: bold;
-  }
-  table { width: 100%; border-collapse: collapse; margin-top: 5px; }
-  th, td { border: 1px solid #000; padding: 4px; font-size: 14px; text-align: center; }
-  .sign { display: flex; margin-top: 6px; font-size: 11px; }
-  .left { width: 33%; }
-  .center { width: 33%; text-align: center; }
-  .right { width: 33%; text-align: right; }
-  .footer { font-size: 11px; margin-top: 4px; line-height: 1.35; }
-  .cut { border-top: 2px dashed #000; margin: 2px 0; }
-  </style></head><body>`;
-
-  checkedRows.forEach((r, i) => {
-    let rowStatus = r.statusText || globalStatus;
-    let rowDate = typedDate || r.dateText || fallbackDate;
-
-    html += `
-    <div class="receipt">
-      <div class="header">
-        <div class="header-left">
-          <img src="${logo}" onerror="this.style.display='none'">
-        </div>
-        <div class="title">
-          नेपाल बिधुत प्राधिकरण<br>
-          धरान वितरण केन्द्र<br>
-          लाईन काटिएको रसिद
-        </div>
-        <div class="date-box">
-          मिति: ${rowDate}
-        </div>
-      </div>
-
-      <table>
-        <tr>
-          <td>ग्राहक नम्बर</td>
-          <td><b>${r.scno}</b></td>
-          <td>ग्राहकको नाम</td>
-          <td><b>${r.name}</b></td>
-        </tr>
-        <tr>
-          <td>ग्राहक आईडी</td>
-          <td>${r.id}</td>
-          <td>लोड</td>
-          <td>${r.load}</td>
-        </tr>
-        <tr>
-          <td>स्थिति (Status)</td>
-          <td><b>${rowStatus}</b></td>
-          <td>रकम बक्यौता महिना</td>
-          <td>${r.singleMonth}</td>
-        </tr>
-      </table>
-
-      <table>
-        <tr>
-          <th>बक्यौता विल रकम</th>
-          <th>थप दस्तुर (जरिवाना/छुट)</th>
-          <th>लाइन जडान रकम</th>
-          <th>जम्मा रकम</th>
-        </tr>
-        <tr>
-          <td>${r.dueAmt.toFixed(2)}</td>
-          <td>${r.adjAmt.toFixed(2)}</td>
-          <td>${r.reconnAmt.toFixed(2)}</td>
-          <td><b>${r.total.toFixed(2)}</b></td>
-        </tr>
-      </table>
-
-      <div class="sign">
-        <div class="left">तयार गर्ने ..........</div>
-        <div class="center"> ..........</div>
-        <div class="right"> .........</div>
-      </div>
-
-      <div class="footer">
-        <b>सुचना तथा जानकारी ........</b><br>
-        १) लाईन काटिने सुचना प्रत्येक महिना मिटर रिडरले दिएको विलको पछाडी नम्बर ३ को बुदा (च) मा उल्लेख गरि जानकारी दिईएको ब्यहोरा अनुरोध छ ।<br>
-        २) लाईन काटिएपछी पुनः जडानको लागि कार्यालयमा गएर रकम बुझाउने समय सोमबार देखि बिहिबार सम्म दिनको २ बजे भित्रमा र शुक्रबार १२ बजे भित्रमा बुझाई सक्नु पर्ने छ ।<br>
-        ३) लाईन काटिएपछी पुनः जडानको लागि <b>Online</b> (अनलाइन) भुक्तानी गर्न पाईने छैन कार्यालयमा उपस्थित भई रकम बुझाउनु पर्नेछ ।<br>
-        ४) लाईन काटिएको ग्राहक बाट रकम भुक्तानी भए पश्चात लाईन पुनः जडान गर्ने समय प्राधिकरणको बिधुत महसुल संकलन समय समाप्त पछी 
-        प्राधिकरणले प्राबिधिक कर्मचारीको अनुकुल मिलाई पुनः लाईन जडान कार्य गर्नेछ ,लाईन पुनः जडानमा कुनै समय सिमा रहने छैन ।<br>
-      </div>
-    </div>
-    `;
-
-    if (i % 3 == 0 || i % 3 == 1) {
-      html += `<div class="cut"></div>`;
-    }
-    if ((i + 1) % 3 == 0 && (i + 1) < checkedRows.length) {
-      html += `<div style="page-break-after:always;"></div>`;
-    }
-  });
-
-  html += `</body></html>`;
-
-  const w = window.open("", "_blank");
-  w.document.write(html);
-  w.document.close();
-  w.focus();
-  setTimeout(() => { w.print(); }, 250);
-}
-
-
-function printSelectedBulkTable() {
-  let checkedRows = currentDueExportRows.filter(r => r.checked);
-  if (checkedRows.length === 0) {
-    alert("कृपया एकमुष्ट प्रिन्ट गर्नको लागि पहिले ग्राहकको Check Box मा टिक लगाउनुहोस्।");
-    return;
-  }
-
-  let globalStatus = document.getElementById("disconnStatusInput")?.value.trim() || "लाइन काटिएको";
-  let typedDate = document.getElementById("disconnDateInput")?.value.trim() || "";
-  let fallbackDate = document.getElementById("dueFileDateSelect").value || "";
-  let printDate = typedDate || fallbackDate;
-
-  let areaVal = document.getElementById("dueAreaSelect").value || "All";
-  let selectedStaffArr = getSelectedStaffList();
-  let selectedStaffName = selectedStaffArr.length > 0 ? selectedStaffArr.join(", ") : "नछानिएको";
-
-  let sumDue = 0, sumAdj = 0, sumReconn = 0, grandTotal = 0;
-
-  let rowsHtml = checkedRows.map((r, idx) => {
-    sumDue += r.dueAmt;
-    sumAdj += r.adjAmt;
-    sumReconn += r.reconnAmt;
-    grandTotal += r.total;
-    let cellDate = typedDate || r.dateText || fallbackDate;
-    return `<tr>
-      <td>${idx + 1}</td>
-      <td>${r.id}</td>
-      <td>${r.scno}</td>
-      <td style="text-align:left;">${r.name}</td>
-      <td>${r.statusText || globalStatus}</td>
-      <td>${r.load}</td>
-      <td>${r.singleMonth}</td>
-      <td style="text-align:right;">${r.dueAmt.toFixed(2)}</td>
-      <td style="text-align:right;">${r.adjAmt.toFixed(2)}</td>
-      <td style="text-align:right;">${r.reconnAmt.toFixed(2)}</td>
-      <td style="text-align:right;"><b>${r.total.toFixed(2)}</b></td>
-      <td><b>${cellDate}</b></td>
-    </tr>`;
-  }).join("");
-
-  let html = `<html><head><meta charset="UTF-8"><title>Disconnection Bulk List</title>
-  <style>
-    @page { size: A4 landscape; margin: 8mm; }
-    body { font-family: Arial, sans-serif; margin: 0; }
-    .hdr { text-align: center; margin-bottom: 10px; border-bottom: 2px solid #000; padding-bottom: 6px; }
-    .hdr h2, .hdr h3, .hdr p { margin: 2px 0; }
-    .meta-bar {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 13px;
-      margin-bottom: 8px;
-      padding: 6px 8px;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border: 1px solid #000; padding: 5px; text-align: center; }
-    th { background: #e2e8f0; }
-    .sign-footer {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 24px;
-      font-size: 13px;
-    }
-  </style></head><body>
-      <div class="hdr">
-    <h2>नेपाल विधुत प्राधिकरण</h2>
-    <h3>धरान वितरण केन्द्र</h3>
-    <h4>लाईन काटिने ग्राहकहरूको सूची</h4>
-  </div>
-  <div class="meta-bar">
-    <span><b>Area:</b> ${areaVal} | <b>जम्मा ग्राहक:</b> ${checkedRows.length}</span>
-    <span><b>लाईन काट्नेमा खटिने कर्मचारीको नाम:</b> ${selectedStaffName}</span>
-    <span><b>मिति:</b> ${printDate}</span>
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th>क्र.सं.</th>
-        <th>ग्राहक आईडी</th>
-        <th>ग्राहक नम्बर</th>
-        <th>ग्राहकको नाम</th>
-        <th>स्थिति (Status)</th>
-        <th>लोड</th>
-        <th>बक्यौता महिना</th>
-        <th>बक्यौता रकम</th>
-        <th>जरिवाना / छुट</th>
-        <th>लाइन जडान रकम</th>
-        <th>जम्मा रकम</th>
-        <th>मिति</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${rowsHtml}
-      <tr style="background:#f1f5f9; font-weight:bold;">
-        <td colspan="7" style="text-align:right;">कुल जम्मा (${checkedRows.length} ग्राहक) :</td>
-        <td style="text-align:right;">${sumDue.toFixed(2)}</td>
-        <td style="text-align:right;">${sumAdj.toFixed(2)}</td>
-        <td style="text-align:right;">${sumReconn.toFixed(2)}</td>
-        <td style="text-align:right;">${grandTotal.toFixed(2)}</td>
-        <td></td>
-      </tr>
-    </tbody>
-  </table>
-  <div class="sign-footer">
-    <div><b>तयार गर्ने:</b> .......................</div>
-    <div><b>सिफारिस गर्ने:</b> .......................</div>
-    <div><b>स्वीकृत दिने/गर्ने:</b> .......................</div>
-  </div>
-  </body></html>`;
-
-  const w = window.open("", "_blank");
-  w.document.write(html);
-  w.document.close();
-  w.focus();
-  setTimeout(() => { w.print(); }, 250);
-}
-
-function loadMoreDueRows() {
-  let nextEnd = Math.min(renderedRowCount + 300, currentDueExportRows.length);
-  let tbody = document.getElementById("dueTableBody");
-  if (tbody) {
-    tbody.insertAdjacentHTML("beforeend", buildDueRowsHtml(renderedRowCount, nextEnd, currentIsDisconnection));
-  }
-  renderedRowCount = nextEnd;
-  let box = document.getElementById("loadMoreBox");
-  if (box) {
-    if (renderedRowCount >= currentDueExportRows.length) {
-      box.remove();
-    } else {
-      box.innerHTML = "<button onclick='loadMoreDueRows()'>⬇️ थप रेकर्ड देखाउनुहोस् (Showing " + renderedRowCount + " of " + currentDueExportRows.length + ")</button>";
-    }
-  }
-}
-
-function openMonthDetails(rowIndex) {
-  let row = currentDueExportRows[rowIndex];
-  if (!row) return;
-
-  document.getElementById("modalTitle").innerHTML = "🔍 " + row.name + " (" + row.scno + " | ID: " + row.id + ")";
-
-  let mHtml = "<p style='margin-top:0; font-size:13px;'>Load: <b>" + row.load + "</b></p>";
-  mHtml += "<table><tr><th>क्र.सं.</th><th>DUE MONTH / PARTICULARS</th><th class='num'>DUE AMT</th><th class='num'>FINE / REBATE %</th><th class='num'>रकम (हिसाब)</th><th class='num'>SUB-TOTAL</th></tr>";
-
-  row.allRows.forEach((d, i) => {
-    let cls = d.isRebate ? "pct-rebate" : "pct-fine";
-    mHtml += "<tr>";
-    mHtml += "<td>" + (i + 1) + "</td>";
-    mHtml += "<td><b>" + d.label + "</b></td>";
-    mHtml += "<td class='num'>" + d.dueAmt.toFixed(2) + "</td>";
-    mHtml += "<td class='num " + cls + "'>" + d.pctLabel + "</td>";
-    mHtml += "<td class='num " + cls + "'>" + d.adjAmt.toFixed(2) + "</td>";
-    mHtml += "<td class='num'><b>" + d.total.toFixed(2) + "</b></td>";
-    mHtml += "</tr>";
-  });
-
-  if (currentIsDisconnection) {
-    mHtml += "<tr style='background:#fdecea;'><td colspan='5' style='text-align:right;'><b>Reconnection Charge:</b></td><td class='num'><b>" + RECONNECTION_CHARGE_AMT.toFixed(2) + "</b></td></tr>";
-  }
-
-  mHtml += "<tr style='background:#e6edf5; font-weight:bold;'><td colspan='5' style='text-align:right;'>कुल जम्मा (Grand Total):</td><td class='num'>" + row.total.toFixed(2) + "</td></tr></table>";
-
-  document.getElementById("modalBody").innerHTML = mHtml;
-  document.getElementById("detailModal").style.display = "flex";
-}
-
-function closeModal(e) {
-  if (e.target.id === "detailModal") {
-    document.getElementById("detailModal").style.display = "none";
-  }
-}
-
-function exportDueToExcel() {
-  if (currentDueExportRows.length === 0) {
-    alert("डाउनलोड गर्नको लागि पहिले Report निकाल्नुहोस्।");
-    return;
-  }
-
-  let selectedFileDate = document.getElementById("dueFileDateSelect").value || "report";
-  let areaVal = document.getElementById("dueAreaSelect").value || "All_Area";
-
-  let csvLines = [];
-  if (currentIsDisconnection) {
-    csvLines.push(["S.N.", "SCNO", "ID", "NAME", "LOAD", "DUE MONTH", "DUE AMT", "FINE / REBATE AMT", "RECONNECTION CHARGE", "STATUS", "DATE", "TOTAL AMOUNT"].join(","));
-  } else {
-    csvLines.push(["S.N.", "SCNO", "ID", "NAME", "LOAD", "DUE MONTH", "DUE AMT", "FINE / REBATE AMT", "TOTAL AMOUNT"].join(","));
-  }
-
-  let sumDue = 0, sumAdj = 0, sumReconn = 0, grandTotal = 0;
-
-  currentDueExportRows.forEach((row, idx) => {
-    sumDue += row.dueAmt;
-    sumAdj += row.adjAmt;
-    sumReconn += row.reconnAmt;
-    grandTotal += row.total;
-
-    let safeScno = '="' + row.scno.replace(/"/g, '""') + '"';
-    let safeId = '="' + row.id.replace(/"/g, '""') + '"';
-    let safeName = '"' + row.name.replace(/"/g, '""') + '"';
-    let safeLoad = '"' + row.load.replace(/"/g, '""') + '"';
-    let safeMonth = '"' + row.singleMonth.replace(/"/g, '""') + '"';
-
-    if (currentIsDisconnection) {
-      let safeStatus = '"' + (row.statusText || "").replace(/"/g, '""') + '"';
-      let safeDate = '="' + (row.dateText || "").replace(/"/g, '""') + '"';
-      csvLines.push([idx + 1, safeScno, safeId, safeName, safeLoad, safeMonth, row.dueAmt.toFixed(2), row.adjAmt.toFixed(2), row.reconnAmt.toFixed(2), safeStatus, safeDate, row.total.toFixed(2)].join(","));
-    } else {
-      csvLines.push([idx + 1, safeScno, safeId, safeName, safeLoad, safeMonth, row.dueAmt.toFixed(2), row.adjAmt.toFixed(2), row.total.toFixed(2)].join(","));
-    }
-  });
-
-  if (currentIsDisconnection) {
-    csvLines.push(["", "", "", '"GRAND TOTAL"', "", "", sumDue.toFixed(2), sumAdj.toFixed(2), sumReconn.toFixed(2), "", "", grandTotal.toFixed(2)].join(","));
-  } else {
-    csvLines.push(["", "", "", '"GRAND TOTAL"', "", "", sumDue.toFixed(2), sumAdj.toFixed(2), grandTotal.toFixed(2)].join(","));
-  }
-
-  let prefix = currentIsDisconnection ? "Disconnection_List_Area_" : "Due_Report_Area_";
-  let csvContent = "\uFEFF" + csvLines.join("\r\n");
-  let blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  let url = URL.createObjectURL(blob);
-
-  let link = document.createElement("a");
-  link.href = url;
-  link.download = prefix + areaVal + "_" + selectedFileDate + ".csv";
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-}
-
-function clearDueReport() {
-  if (paymentDates.length > 0) {
-    document.getElementById("dueFileDateSelect").value = paymentDates[paymentDates.length - 1];
-  }
-  document.getElementById("dueAreaSelect").value = "";
-  document.getElementById("dueMonthSelect").value = "";
-  document.getElementById("dueOperator").value = ">=";
-  document.getElementById("dueTargetAmt").value = "";
-  document.getElementById("output").innerHTML = "";
-  currentDueExportRows = [];
-  currentIsDisconnection = false;
-}
-
-
-function clearSearchInputs() {
-  document.getElementById("idSearch").value = "";
-  document.getElementById("scnoSearch").value = "";
-  document.getElementById("searchFileDateSelect").value = "";
-  document.getElementById("output").innerHTML = "";
-}
-
-function extractPhoneAndTrailingCols(r, headers) {
-  let phoneVal = "";
-  let extraItems = [];
-  let knownShownIndices = new Set([0, 1, 2, 3, 4, 5, 6, 9, 13, 16]);
-
-  if (headers && headers.length > 0) {
-    for (let idx = 0; idx < r.length; idx++) {
-      let hName = (headers[idx] || "").toLowerCase();
-      let val = (r[idx] || "").trim();
-      if (!val) continue;
-      if (hName.includes("phone") || hName.includes("mobile") || hName.includes("contact") || hName.includes("tel")) {
-        phoneVal = val;
-        knownShownIndices.add(idx);
-      }
-    }
-  }
-
-  let lastNonEmptyIdx = -1;
-  for (let idx = r.length - 1; idx >= 17; idx--) {
-    if ((r[idx] || "").trim() !== "") {
-      lastNonEmptyIdx = idx;
-      break;
-    }
-  }
-
-  if (!phoneVal && lastNonEmptyIdx >= 17) {
-    phoneVal = (r[lastNonEmptyIdx] || "").trim();
-    knownShownIndices.add(lastNonEmptyIdx);
-  }
-
-  for (let idx = 17; idx < r.length; idx++) {
-    if (knownShownIndices.has(idx)) continue;
-    let val = (r[idx] || "").trim();
-    if (!val) continue;
-    let colTitle = (headers && headers[idx]) ? headers[idx] : ("Col-" + (idx + 1));
-    extraItems.push({ label: colTitle, value: val });
-  }
-
-  return {
-    phone: phoneVal || "-",
-    extras: extraItems
-  };
-}
-
-function searchData(){
-  let idVal = document.getElementById("idSearch").value.trim();
-  let scnoVal = document.getElementById("scnoSearch").value.trim().toLowerCase();
-  let selectedDate = document.getElementById("searchFileDateSelect").value;
-
-  if(!idVal && !scnoVal){
-    document.getElementById("output").innerHTML = "<div class='table-box'><p>कृपया ID वा SCNO लेखेर Search बटन थिच्नुहोस्।</p></div>";
-    return;
-  }
-
-  let html = [];
-  let total = 0;
-  let matchCount = 0;
-
-  if(mode === "payment"){
-    html.push("<div class='table-box'><table><tr><th>FILE DATE</th><th>SCNO</th><th>ID</th><th>NAME</th><th>LOAD</th><th>MONTH</th><th class='num'>DUE AMT</th><th class='num'>FINE / REBATE %</th><th class='num'>FINE / REBATE AMT</th><th class='num'>TOTAL</th></tr>");
-
-    for(let i = 0; i < paymentRecords.length; i++){
-      let item = paymentRecords[i];
-      if(selectedDate && item.fileDate !== selectedDate) continue;
-
-      let r = item.cols;
-      let id = r[1]?.trim();
-      let scno = r[0]?.trim().toLowerCase();
-
-      if((idVal && id === idVal) || (scnoVal && scno === scnoVal)){
-        matchCount++;
-        let loadVal = loadLookupMap.get("SCNO:" + scno) || loadLookupMap.get("ID:" + id) || "-";
-        let dueAmt = parseFloat((r[8] || "0").replace(/,/g, "")) || 0;
-        let adj = parseFineOrRebate(r[10], dueAmt);
-        let rowTot = dueAmt + adj.amount;
-        let cls = adj.isRebate ? "pct-rebate" : "pct-fine";
-
-        html.push("<tr><td><span class='badge-date'>" + item.fileDate + "</span></td><td>" + (r[0]||"") + "</td><td>" + (r[1]||"") + "</td><td>" + (r[2]||"") + "</td><td>" + loadVal + "</td><td>" + (r[5]||"") + "</td><td class='num'>" + dueAmt.toFixed(2) + "</td><td class='num " + cls + "'>" + adj.label + "</td><td class='num " + cls + "'>" + adj.amount.toFixed(2) + "</td><td class='num'><b>" + rowTot.toFixed(2) + "</b></td></tr>");
-
-        total += rowTot;
-      }
-    }
-
-    html.push("</table>");
-    if(matchCount === 0){
-      html.push("<p>कुनै विवरण भेटिएन।</p>");
-    } else {
-      html.push("<h3>Total Records: " + matchCount + " | Total Amount: " + total.toFixed(2) + "</h3>");
-    }
-    html.push("</div>");
-  }
-
-  if(mode === "history"){
-    for(let i = 0; i < historyRecords.length; i++){
-      let item = historyRecords[i];
-      if(selectedDate && item.fileDate !== selectedDate) continue;
-
-      let r = item.cols;
-      let id = r[0]?.trim();
-      let scno = r[1]?.trim().toLowerCase();
-
-      if((idVal && id === idVal) || (scnoVal && scno === scnoVal)){
-        matchCount++;
-        let tailInfo = extractPhoneAndTrailingCols(r, item.headers || historyHeaders);
-
-        html.push("<div class='card'>");
-        html.push("<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;'>");
-        html.push("<h3 style='margin:0; color:var(--primary);'>" + (r[2]||"") + "</h3>");
-        html.push("<span class='badge-date'>RDG File Date: " + item.fileDate + "</span>");
-        html.push("</div>");
-
-        html.push("<div class='card-grid'>");
-        html.push("<div class='card-item'><b>ID:</b> " + (r[0]||"-") + "</div>");
-        html.push("<div class='card-item'><b>SCNO:</b> " + (r[1]||"-") + "</div>");
-        html.push("<div class='card-item'><b>Present Rdg:</b> " + (r[3]||"-") + "</div>");
-
-        html.push("<div class='card-item'><b>Prev Rdg:</b> " + (r[4]||"-") + "</div>");
-        html.push("<div class='card-item'><b>Rdg Year / Month:</b> " + (r[5]||"-") + " / " + (r[6]||"-") + "</div>");
-        html.push("<div class='card-item'><b>Category:</b> " + (r[9]||"-") + "</div>");
-
-        html.push("<div class='card-item'><b>Meter No:</b> " + (r[16]||"-") + "</div>");
-        html.push("<div class='card-item'><b>Load:</b> " + (r[13]||"-") + "</div>");
-
-        tailInfo.extras.forEach(ex => {
-          html.push("<div class='card-item'><b>" + ex.label + ":</b> " + ex.value + "</div>");
-        });
-
-        html.push("<div class='card-item highlight-phone' style='grid-column: 2 / -1;'><b>📞 Phone / Mobile No:</b> " + tailInfo.phone + "</div>");
-
-        html.push("</div>");
-        html.push("</div>");
-      }
-    }
-    if(matchCount === 0){
-      html = ["<div class='table-box'><p>कुनै History विवरण भेटिएन।</p></div>"];
-    }
-  }
-
-  document.getElementById("output").innerHTML = html.join("");
-}
-
-
-function searchReport(){
-  let areaVal = document.getElementById("areaSelect").value.trim();
-  let routeVal = document.getElementById("routeSelect").value.trim();
-  let unitMinVal = document.getElementById("unitMin").value.trim();
-  let unitMaxVal = document.getElementById("unitMax").value.trim();
-  let selectedDate = document.getElementById("reportFileDateSelect").value;
-
-  let unitMin = unitMinVal !== "" ? parseFloat(unitMinVal) : null;
-  let unitMax = unitMaxVal !== "" ? parseFloat(unitMaxVal) : null;
-
-  if(!areaVal && !routeVal && unitMin===null && unitMax===null && !selectedDate){
-    document.getElementById("output").innerHTML = "<div class='table-box'><p>कृपया Area, Route, Unit Range वा File Date मध्ये कुनै एउटा छान्नुहोस्।</p></div>";
-    return;
-  }
-
-  let html = ["<div class='table-box'><table><tr><th>FILE DATE</th><th>SCNO</th><th>ID</th><th>NAME</th><th>PREV_RDG</th><th>PRESENT_RDG</th><th>UNIT</th><th>RDG_YEAR</th><th>RDG_MONTH</th><th>CATEGORY</th><th>LOAD</th><th>AVG UNIT</th></tr>"];
-
-  let unitSum = 0;
-  let count = 0;
-
-  for(let i = 0; i < historyRecords.length; i++){
-    let item = historyRecords[i];
-    if(selectedDate && item.fileDate !== selectedDate) continue;
-
-    let r = item.cols;
-    if(!r || r.length < 16) continue;
-
-    let scno = r[1]?.trim();
-    if(!scno) continue;
-
-    let parts = scno.split(".");
-    let areaNum = extractLeadingNumber(parts[0]);
-    let routeNum = extractLeadingNumber(parts[1]);
-
-    let areaMatch = areaVal ? (areaNum === parseInt(areaVal,10)) : true;
-    let routeMatch = routeVal ? (routeNum === parseInt(routeVal,10)) : true;
-
-    let avgUnitCol = r[15] !== undefined ? r[15].trim() : "";
-    let avgUnitNum = parseFloat(avgUnitCol);
-
-    let rangeMatch = true;
-    if(unitMin!==null || unitMax!==null){
-      if(isNaN(avgUnitNum)){
-        rangeMatch = false;
+    setSignalLed("orange");
+    try {
+      const r = await fetch(scriptURL);
+      const d = await r.json();
+      if (!d.error && (d.paymentFiles || d.historyFiles)) {
+        await applyDriveDataToMemory(d);
+        saveDraftToBrowser(d);
+        setSignalLed(paymentRecords.length > 0 ? "green" : "red");
       } else {
-        if(unitMin!==null && avgUnitNum < unitMin) rangeMatch = false;
-        if(unitMax!==null && avgUnitNum > unitMax) rangeMatch = false;
+        setSignalLed(has ? "green" : "red");
       }
-    }
-
-    if(areaMatch && routeMatch && rangeMatch){
-      let prevRdg = parseFloat(r[4]);
-      let presentRdg = parseFloat(r[3]);
-      let unit = (!isNaN(prevRdg) && !isNaN(presentRdg)) ? (presentRdg - prevRdg) : "";
-
-      if (count < 400) {
-        html.push("<tr><td><span class='badge-date'>" + item.fileDate + "</span></td><td>" + r[1] + "</td><td>" + r[0] + "</td><td>" + r[2] + "</td><td>" + r[4] + "</td><td>" + r[3] + "</td><td>" + unit + "</td><td>" + r[5] + "</td><td>" + r[6] + "</td><td>" + r[9] + "</td><td>" + r[13] + "</td><td>" + avgUnitCol + "</td></tr>");
-      }
-
-      if(unit !== "" && !isNaN(unit)){
-        unitSum += unit;
-        count++;
-      }
+    } catch (_) {
+      setSignalLed(has ? "green" : "red");
     }
   }
 
-  html.push("</table>");
-  if(count > 0){
-    let avg = (unitSum / count).toFixed(2);
-    html.push("<div class='avgbox'>जम्मा Consumer: " + count + (count > 400 ? " (पहिलो 400 देखाइएको)" : "") + " | कुल Unit: " + unitSum + " | औसत (Avg) Unit: " + avg + "</div>");
-  } else {
-    html.push("<p>छानिएको विवरण अनुसार डेटा भेटिएन।</p>");
-  }
-  html.push("</div>");
-
-  document.getElementById("output").innerHTML = html.join("");
-}
-
-function clearReport(){
-  document.getElementById("areaSelect").value = "";
-  document.getElementById("routeSelect").value = "";
-  document.getElementById("unitMin").value = "";
-  document.getElementById("unitMax").value = "";
-  document.getElementById("reportFileDateSelect").value = "";
-  document.getElementById("yearSelect").value = "";
-  document.getElementById("monthASelect").value = "";
-  document.getElementById("monthBSelect").value = "";
-  document.getElementById("output").innerHTML = "";
-}
-
-
-function checkRdgStatus(){
-  let areaVal = document.getElementById("areaSelect").value.trim();
-  let routeVal = document.getElementById("routeSelect").value.trim();
-  let yearVal = document.getElementById("yearSelect").value.trim();
-  let monthAVal = document.getElementById("monthASelect").value.trim();
-  let monthBVal = document.getElementById("monthBSelect").value.trim();
-
-  if(!yearVal || !monthAVal || !monthBVal){
-    document.getElementById("output").innerHTML = "<div class='table-box'><p>कृपया RDG Year, Month (आधार) र Month (तुलना) तीनैवटा छान्नुहोस्।</p></div>";
-    return;
-  }
-
-  let mapA = new Map();
-  let mapB = new Map();
-
-  for(let i = 0; i < historyRecords.length; i++){
-    let item = historyRecords[i];
-    let r = item.cols;
-    if(!r || r.length < 16) continue;
-
-    let scno = r[1]?.trim();
-    if(!scno) continue;
-
-    let parts = scno.split(".");
-    let areaNum = extractLeadingNumber(parts[0]);
-    let routeNum = extractLeadingNumber(parts[1]);
-
-    let areaMatch = areaVal ? (areaNum === parseInt(areaVal,10)) : true;
-    let routeMatch = routeVal ? (routeNum === parseInt(routeVal,10)) : true;
-    if(!areaMatch || !routeMatch) continue;
-
-    let y = r[5]?.trim();
-    let m = r[6]?.trim();
-    let uniqueKey = (r[0]?.trim() || "") + "|" + scno;
-
-    if(y === yearVal && m === monthAVal) mapA.set(uniqueKey, item);
-    if(y === yearVal && m === monthBVal) mapB.set(uniqueKey, item);
-  }
-
-  let pendingList = [];
-  mapA.forEach((item, key) => {
-    if(!mapB.has(key)){
-      pendingList.push(item);
+  function initNepaliDateSelectors() {
+    const dayEl = document.getElementById("loginNepDay"), monEl = document.getElementById("loginNepMonth"), yrEl = document.getElementById("loginNepYear");
+    if (dayEl) {
+      dayEl.innerHTML = `<option value="" disabled>DD</option>` +
+        Array.from({ length: 32 }, (_, i) => {
+          const d = String(i + 1).padStart(2, "0");
+          return `<option value="${d}">${d}</option>`;
+        }).join("");
+      dayEl.selectedIndex = 0;
     }
-  });
+    if (monEl) {
+      monEl.innerHTML = `<option value="" disabled>MON</option>` +
+        NEP_MONTHS.map(m => `<option value="${m}">${m}</option>`).join("");
+      monEl.selectedIndex = 0;
+    }
+    if (yrEl) {
+      yrEl.innerHTML = `<option value="" disabled>YYYY</option>` +
+        Array.from({ length: 15 }, (_, i) => {
+          const y = String(2081 + i);
+          return `<option value="${y}">${y}</option>`;
+        }).join("");
+      yrEl.selectedIndex = 0;
+    }
+  }
 
-  let html = ["<div class='table-box'><h3>RDG Status - Year: " + yearVal + "</h3>"];
-  html.push("<p>Month-" + monthAVal + " मा RDG भएका जम्मा Consumer: <b>" + mapA.size + "</b></p>");
-  html.push("<p>Month-" + monthBVal + " मा RDG भएका जम्मा Consumer: <b>" + mapB.size + "</b></p>");
-  html.push("<p>Month-" + monthAVal + " को आधारमा, Month-" + monthBVal + " मा RDG हुन बाँकी Consumer: <span onclick=\"togglePendingList()\" style='color:#315fa3; text-decoration:underline; cursor:pointer; font-weight:bold;'>" + pendingList.length + " (हेर्न यहाँ क्लिक गर्नुहोस्)</span></p>");
+  function setLoginMode(m) {
+    loginMode = m;
+    document.getElementById("loginTabUser")?.classList.toggle("active", m === "user");
+    document.getElementById("loginTabAdmin")?.classList.toggle("active", m === "admin");
+    const brField = document.getElementById("loginBranchField");
+    if (brField) brField.style.display = (m === "user") ? "flex" : "none";
+  }
 
-  html.push("<div id='pendingListBox' style='display:none; margin-top:10px;'>");
-  if(pendingList.length > 0){
-    html.push("<table><tr><th>LAST RDG FILE DATE</th><th>SCNO</th><th>ID</th><th>NAME</th><th>CATEGORY</th><th>LOAD</th></tr>");
-    pendingList.forEach(item => {
-      let r = item.cols;
-      html.push("<tr><td><span class='badge-date'>" + item.fileDate + "</span></td><td>" + r[1] + "</td><td>" + r[0] + "</td><td>" + r[2] + "</td><td>" + r[9] + "</td><td>" + r[13] + "</td></tr>");
+  function openLoginModal(modeType) {
+    setLoginMode(modeType || "user");
+    document.getElementById("collLoginUser").value = "";
+    document.getElementById("collLoginPass").value = "";
+    const dayEl = document.getElementById("loginNepDay");
+    const monEl = document.getElementById("loginNepMonth");
+    const yrEl  = document.getElementById("loginNepYear");
+    if (dayEl) dayEl.selectedIndex = 0;
+    if (monEl) monEl.selectedIndex = 0;
+    if (yrEl)  yrEl.selectedIndex  = 0;
+    document.getElementById("collLoginErr").innerText = "";
+    document.getElementById("collLoginModal").style.display = "flex";
+    setTimeout(() => document.getElementById("collLoginUser").focus(), 50);
+  }
+
+  function canManagePanel() { return collActiveRole === "admin" || collActiveRole === "branch_admin"; }
+  function canDeleteRow(rowBranch) {
+    if (collActiveRole === "admin") return true;
+    if (collActiveRole === "branch_admin") return String(rowBranch || "").toLowerCase() === collActiveBranch.toLowerCase();
+    return false;
+  }
+
+  function applyBranchReportAccess() {
+    const isSuper = collActiveRole === "admin", canMgmt = canManagePanel();
+    const wrap = document.getElementById("collRepBranchWrap"), sel = document.getElementById("collRepBranchInput");
+    const mgmtBtn = document.getElementById("collManageUsersBtn"), editRow = document.getElementById("mgmtBranchEditRow");
+    if (mgmtBtn) mgmtBtn.style.display = canMgmt ? "inline-block" : "none";
+    if (editRow) editRow.style.display = isSuper ? "flex" : "none";
+    if (!wrap || !sel) return;
+    if (isSuper) { wrap.style.display = "inline-flex"; wrap.style.alignItems = "center"; wrap.style.gap = "6px"; }
+    else { sel.value = collActiveBranch; wrap.style.display = "none"; }
+  }
+
+  function populateBranchDropdowns() {
+    try {
+      const bCache = JSON.parse(localStorage.getItem(COLL_BRANCHES_CACHE_KEY) || "[]");
+      if (Array.isArray(bCache) && bCache.length) collBranches = bCache;
+      const uCache = JSON.parse(localStorage.getItem(COLL_USERS_CACHE_KEY) || "[]");
+      if (Array.isArray(uCache)) collUsersList = uCache;
+    } catch (_) {}
+    const loginSel = document.getElementById("collLoginBranch"), repSel = document.getElementById("collRepBranchInput");
+    const edSel = document.getElementById("mgmtBranchEditTarget"), mgSel = document.getElementById("mgmtBranchSelect");
+    const opts = collBranches.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
+    if (loginSel) loginSel.innerHTML = opts;
+    if (repSel) repSel.innerHTML = `<option value="">All Branches</option>` + opts;
+    if (edSel) edSel.innerHTML = `<option value="">-- New Branch --</option>` + opts;
+    if (mgSel) mgSel.innerHTML = opts;
+  }
+
+  async function loadAuthConfigFromDrive() {
+    try {
+      const res = await fetch(COLL_GS_URL + "?action=get_auth_config&_t=" + Date.now());
+      const data = await res.json();
+      if (data && data.status === "ok") {
+        if (Array.isArray(data.branches) && data.branches.length) {
+          collBranches = data.branches.map(b => [b.code, b.branch]);
+          localStorage.setItem(COLL_BRANCHES_CACHE_KEY, JSON.stringify(collBranches));
+        }
+        if (Array.isArray(data.users)) {
+          collUsersList = data.users;
+          localStorage.setItem(COLL_USERS_CACHE_KEY, JSON.stringify(collUsersList));
+        }
+        populateBranchDropdowns();
+        if (canManagePanel()) renderMgmtUsersList();
+      }
+    } catch (_) {}
+  }
+
+  function fillBranchEditInputs() {
+    const val = document.getElementById("mgmtBranchEditTarget").value;
+    const found = collBranches.find(([, n]) => n === val);
+    document.getElementById("mgmtBranchCode").value = found ? found[0] : "";
+    document.getElementById("mgmtBranchName").value = found ? found[1] : "";
+  }
+
+  async function saveBranchName() {
+    if (collActiveRole !== "admin") { alert("Super Admin मात्र Branch नाम बदल्न सक्छ।"); return; }
+    const oldBranch = document.getElementById("mgmtBranchEditTarget").value;
+    const code = document.getElementById("mgmtBranchCode").value.trim().toUpperCase();
+    const branch = document.getElementById("mgmtBranchName").value.trim();
+    if (!code || !branch) { alert("Code र Branch Name भर्नुहोस्।"); return; }
+    const res = await fetch(COLL_GS_URL, {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ source: "admin_branches", action: "upsert_branch", adminUser: sessionCreds.user, adminPwd: sessionCreds.pwd, oldBranch, code, branch })
     });
-    html.push("</table>");
-  } else {
-    html.push("<p>कुनै पनि consumer बाँकी छैन।</p>");
+    const data = await res.json();
+    if (data.status !== "ok") { alert(data.message || "Error"); return; }
+    collBranches = data.branches.map(b => [b.code, b.branch]);
+    collUsersList = data.users || collUsersList;
+    localStorage.setItem(COLL_BRANCHES_CACHE_KEY, JSON.stringify(collBranches));
+    localStorage.setItem(COLL_USERS_CACHE_KEY, JSON.stringify(collUsersList));
+    populateBranchDropdowns();
+    renderMgmtUsersList();
+    alert("✅ Branch सेभ भयो।");
   }
-  html.push("</div></div>");
 
-  document.getElementById("output").innerHTML = html.join("");
-}
+  async function saveBranchUser() {
+    if (!canManagePanel()) { alert("अनुमति छैन।"); return; }
+    const branch = (collActiveRole === "admin") ? document.getElementById("mgmtBranchSelect").value : collActiveBranch;
+    const oldUsername = document.getElementById("mgmtOldUser").value.trim().toLowerCase();
+    const username = document.getElementById("mgmtNewUser").value.trim().toLowerCase();
+    const password = document.getElementById("mgmtNewPwd").value.trim();
+    const role = document.getElementById("mgmtNewRole").value;
+    if (!branch || !username || !password) { alert("User र Password भर्नुहोस्।"); return; }
+    const res = await fetch(COLL_GS_URL, {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ source: "branch_users", action: "upsert_user", adminUser: sessionCreds.user, adminPwd: sessionCreds.pwd, branch, oldUsername, username, password, role })
+    });
+    const data = await res.json();
+    if (data.status !== "ok") { alert(data.message || "Error"); return; }
+    collUsersList = data.users || [];
+    localStorage.setItem(COLL_USERS_CACHE_KEY, JSON.stringify(collUsersList));
+    document.getElementById("mgmtOldUser").value = "";
+    document.getElementById("mgmtNewUser").value = "";
+    document.getElementById("mgmtNewPwd").value = "";
+    renderMgmtUsersList();
+    alert("✅ User सेभ भयो।");
+  }
 
-function togglePendingList(){
-  let box = document.getElementById("pendingListBox");
-  box.style.display = (box.style.display === "none") ? "block" : "none";
-}
+  function editBranchUserRow(br, u, p, r) {
+    document.getElementById("mgmtBranchSelect").value = br;
+    document.getElementById("mgmtOldUser").value = u;
+    document.getElementById("mgmtNewUser").value = u;
+    document.getElementById("mgmtNewPwd").value = p;
+    document.getElementById("mgmtNewRole").value = r || "cashier";
+  }
+
+  async function deleteBranchUserRow(br, u) {
+    if (!canManagePanel()) { alert("अनुमति छैन।"); return; }
+    const res = await fetch(COLL_GS_URL, {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ source: "branch_users", action: "delete_user", adminUser: sessionCreds.user, adminPwd: sessionCreds.pwd, branch: br, username: u })
+    });
+    const data = await res.json();
+    if (data.status !== "ok") { alert(data.message || "Error"); return; }
+    collUsersList = data.users || [];
+    localStorage.setItem(COLL_USERS_CACHE_KEY, JSON.stringify(collUsersList));
+    renderMgmtUsersList();
+  }
+
+  function renderMgmtUsersList() {
+    const sel = document.getElementById("mgmtBranchSelect");
+    if (collActiveRole !== "admin") { sel.value = collActiveBranch; sel.disabled = true; } else sel.disabled = false;
+    const br = sel.value, rows = collUsersList.filter(x => x.branch === br);
+    document.getElementById("mgmtUsersList").innerHTML = rows.map(r =>
+      `<span class="badge-date" style="display:inline-flex;align-items:center;gap:6px;margin:3px;">${r.username} / ${r.password} (${r.role || "cashier"})
+        <button type="button" onclick="editBranchUserRow('${r.branch}','${r.username}','${r.password}','${r.role || "cashier"}')" style="padding:1px 5px;font-size:10px;background:#0e7490;">✏️</button>
+        <button type="button" onclick="deleteBranchUserRow('${r.branch}','${r.username}')" style="padding:1px 5px;font-size:10px;background:#dc2626;">✖</button>
+      </span>`
+    ).join("");
+  }
+
+  function toggleManageUsersBox() {
+    const box = document.getElementById("collManageUsersBox");
+    box.style.display = box.style.display === "none" ? "block" : "none";
+    if (box.style.display === "block") {
+      document.getElementById("mgmtBranchSelect").value = collActiveBranch;
+      renderMgmtUsersList();
+    }
+  }
+
+  function toggleChangePwdBox() {
+    const b = document.getElementById("collChangePwdBox");
+    b.style.display = b.style.display === "none" ? "block" : "none";
+  }
+
+  async function submitUserChangePassword() {
+    const oldPassword = document.getElementById("cpOldPwd").value;
+    const newPassword = document.getElementById("cpNewPwd").value.trim();
+    if (!oldPassword || !newPassword) { alert("पुरानो र नयाँ Password दुवै भर्नुहोस्।"); return; }
+    const res = await fetch(COLL_GS_URL, {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ source: "change_password", branch: collActiveBranch, username: collActiveUser.toLowerCase(), oldPassword, newPassword })
+    });
+    const data = await res.json();
+    if (!data || data.status !== "ok") { alert((data && data.message) || "Password परिवर्तन भएन।"); return; }
+    document.getElementById("cpOldPwd").value = "";
+    document.getElementById("cpNewPwd").value = "";
+    document.getElementById("collChangePwdBox").style.display = "none";
+    alert("✅ Password सफलतापूर्वक परिवर्तन भयो।");
+  }
+
+  async function submitCollectionLogin() {
+    const u = document.getElementById("collLoginUser").value.trim();
+    const p = document.getElementById("collLoginPass").value;
+    const br = document.getElementById("collLoginBranch").value;
+    const d = String(document.getElementById("loginNepDay").value || "").trim().padStart(2, "0");
+    const m = String(document.getElementById("loginNepMonth").value || "").trim().toUpperCase();
+    const y = String(document.getElementById("loginNepYear").value || "").trim();
+    const pickedDate = `${d}-${m}-${y}`;
+
+    if (!d || !m || !y || !/^\d{2}-[A-Z]{3}-\d{4}$/.test(pickedDate)) {
+      document.getElementById("collLoginErr").innerText = "कृपया Collection Date अनिवार्य छान्नुहोस्!";
+      return;
+    }
+
+    const res = await fetch(COLL_GS_URL, {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ source: "auth_login", loginType: loginMode, username: u, password: p, branch: br })
+    });
+    const data = await res.json();
+    if (!data || data.status !== "ok") {
+      document.getElementById("collLoginErr").innerText = (data && data.message) || "गलत User id वा Password!";
+      return;
+    }
+
+    collActiveRole = data.role || "cashier";
+    collActiveUser = String(data.username || u).toUpperCase();
+    collActiveBranch = (collActiveRole === "admin") ? br : (data.branch || br);
+    collActiveDate = pickedDate;
+    sessionCreds = { user: u, pwd: p };
+
+    if (Array.isArray(data.branches)) {
+      collBranches = data.branches.map(b => [b.code, b.branch]);
+      localStorage.setItem(COLL_BRANCHES_CACHE_KEY, JSON.stringify(collBranches));
+    }
+    if (Array.isArray(data.users)) {
+      collUsersList = data.users;
+      localStorage.setItem(COLL_USERS_CACHE_KEY, JSON.stringify(collUsersList));
+    }
+    populateBranchDropdowns();
+
+    document.getElementById("collLoginModal").style.display = "none";
+    document.getElementById("landingHero").style.display = "none";
+    document.getElementById("collectionPanel").style.display = "block";
+    document.getElementById("topLoginBtn").innerText = "👤 " + collActiveUser;
+    document.getElementById("collUserBadge").innerText = `${collActiveRole.toUpperCase()}: ` + collActiveUser;
+    document.getElementById("collBranchBadge").innerText = "Branch: " + collActiveBranch;
+    document.getElementById("collDateBadge").innerText = "Date: " + collActiveDate;
+    document.getElementById("collRepDateInput").value = collActiveDate;
+    document.getElementById("collAlertMsg").innerText = "";
+
+    applyBranchReportAccess();
+    collRenderTable();
+    syncCollectionQueueToDrive();
+  }
+
+  function logoutCollectionCashier() {
+    collActiveUser = null; collActiveRole = "cashier"; collActiveDate = "";
+    sessionCreds = { user: "", pwd: "" };
+    document.getElementById("collectionPanel").style.display = "none";
+    document.getElementById("collReportBox").style.display = "none";
+    document.getElementById("collManageUsersBox").style.display = "none";
+    document.getElementById("collChangePwdBox").style.display = "none";
+    document.getElementById("landingHero").style.display = "block";
+    document.getElementById("topLoginBtn").innerText = "🔐 Login";
+  }
+
+  function getBranchCodeFromName(branchName) {
+    const found = collBranches.find(([, n]) => n.toLowerCase() === String(branchName || "").toLowerCase());
+    return found ? found[0] : String(branchName || "").toUpperCase().split(/\s+/)[0];
+  }
+
+  function isFileForBranch(fileName, branchName) {
+    if (collActiveRole === "admin") return true;
+    const code = getBranchCodeFromName(branchName).toLowerCase();
+    const fn = String(fileName || "").toLowerCase();
+    if (!fn) return true;
+    return fn.startsWith(code + "_") || fn.includes("_" + code + "_") || fn.includes(code);
+  }
+
+  function collPairIdScno(src) {
+    const idEl = document.getElementById("collIdInput"), scEl = document.getElementById("collScnoInput");
+    const idV = idEl.value.trim().toLowerCase(), scV = scEl.value.trim().toLowerCase();
+    for (let i = paymentRecords.length - 1; i >= 0; i--) {
+      const item = paymentRecords[i];
+      if (!isFileForBranch(item.fileName, collActiveBranch)) continue;
+      const r = item.cols || [], rSc = String(r[0] || "").trim(), rId = String(r[1] || "").trim();
+      if (src === "id" && idV && rId.toLowerCase() === idV && rSc) { scEl.value = rSc; return; }
+      if (src === "scno" && scV && rSc.toLowerCase() === scV && rId) { idEl.value = rId; return; }
+    }
+  }
+
+  function findGroupedPaymentConsumers(idV, scnoV, dt) {
+    const t = dt || latestPaymentDate, map = new Map();
+    paymentRecords.forEach(item => {
+      if (t && item.fileDate !== t) return;
+      if (!isFileForBranch(item.fileName, collActiveBranch)) return;
+      const r = item.cols, s = (r[0] || "").trim(), id = (r[1] || "").trim(), nm = (r[2] || "").trim(), m = (r[5] || "").trim();
+      if (!((idV && id === idV) || (scnoV && s.toLowerCase() === scnoV))) return;
+      const due = parseFloat((r[8] || "0").replace(/,/g, "")) || 0;
+      const adj = parseFineOrRebate(r[10], due);
+      const low = m.toLowerCase();
+      const isVatRow = low === "vat" || low.startsWith("vat ");
+      const isCbRow  = low.includes("cash back") || low.includes("cashback");
+      const other    = (!isVatRow && !isCbRow) ? (parseFloat((r[9] || "0").replace(/,/g, "")) || 0) : 0;
+      const vat      = isVatRow ? due : (parseFloat((r[11] || "0").replace(/,/g, "")) || 0);
+      const cb       = isCbRow ? Math.abs(due) : (parseFloat((r[12] || "0").replace(/,/g, "")) || 0);
+      const rowSub   = isVatRow ? vat : (isCbRow ? -cb : (due + adj.amount + other));
+      const k = item.fileDate + "|" + s.toLowerCase() + "|" + id;
+      if (!map.has(k)) {
+        map.set(k, {
+          key: k, fileDate: item.fileDate, scno: s, id, name: nm,
+          load: loadLookupMap.get("SCNO:" + s.toLowerCase()) || "-",
+          months: [], rows: [], dueAmt: 0, rebateAmt: 0, penaltyAmt: 0, adjAmt: 0,
+          otherAmt: 0, vatAmt: 0, cashBackAmt: 0, pctLabel: adj.label, total: 0
+        });
+      }
+      const e = map.get(k);
+      if (m && !e.months.includes(m)) e.months.push(m);
+      e.rows.push({ label: m || "-", dueAmt: due, adjAmt: adj.amount, pctLabel: adj.label, isRebate: adj.isRebate, subTotal: rowSub });
+      if (!isVatRow && !isCbRow) {
+        e.dueAmt += due;
+        if (adj.amount < 0) e.rebateAmt += Math.abs(adj.amount);
+        if (adj.amount > 0) e.penaltyAmt += adj.amount;
+        e.adjAmt += adj.amount;
+        e.otherAmt += other;
+      }
+      if (isVatRow) e.vatAmt += vat;
+      if (isCbRow)  e.cashBackAmt += cb;
+      e.total = e.dueAmt + e.adjAmt + e.otherAmt + e.vatAmt - e.cashBackAmt;
+    });
+    return [...map.values()].map(e => ({ ...e, singleMonth: e.months[0] || "-", allRows: e.rows }));
+  }
+
+  async function handleBranchCsvUpload(ev) {
+    const file = ev.target.files && ev.target.files[0]; ev.target.value = "";
+    if (!file) return;
+    if (!collActiveUser || !collActiveDate) { openLoginModal("user"); return; }
+    const rawName = String(file.name || "").trim();
+    const validFormat = /^[A-Z]+_[A-Za-z0-9]+_\d{8}\.csv$/i.test(rawName);
+    const activeCode = getBranchCodeFromName(collActiveBranch);
+    const filePrefix = rawName.split("_")[0].toUpperCase();
+    if (!validFormat || (collActiveRole !== "admin" && filePrefix !== activeCode)) {
+      alert(`गलत फाइल नाम! सही ढाँचा: ${activeCode}_212_26122026.csv हुनुपर्छ।`);
+      return;
+    }
+    const csvText = await file.text();
+    const parsed = await parseCsvWithHeaderAsync(csvText);
+    const fileDate = rawName.replace(/\.csv$/i, "");
+    parsed.rows.forEach(cols => paymentRecords.push({ cols, fileName: rawName, fileDate }));
+    if (!paymentDates.includes(fileDate)) paymentDates.push(fileDate);
+    latestPaymentDate = fileDate;
+    const q = collGetDriveQueue();
+    q.push({ action: "upsert", source: "branch_csv_upload", folderName: "ConsData", fileName: rawName, branch: collActiveBranch, uploaded_by: collActiveUser, csv_content: csvText });
+    collSaveDriveQueue(q);
+    await syncCollectionQueueToDrive();
+    document.getElementById("collAlertMsg").style.color = "#15803d";
+    document.getElementById("collAlertMsg").innerText = `✅ ${rawName} सफलतापूर्वक upload भएको छ (${parsed.rows.length} rows)।`;
+  }
+
+  function getPaidBillKeys() { try { return new Set(JSON.parse(localStorage.getItem(COLL_PAID_KEY) || "[]")); } catch (_) { return new Set(); } }
+  function savePaidBillKeys(s) { try { localStorage.setItem(COLL_PAID_KEY, JSON.stringify([...s])); } catch (_) {} }
+
+  function collAddConsumer() {
+    const id = document.getElementById("collIdInput").value.trim();
+    const sc = document.getElementById("collScnoInput").value.trim().toLowerCase();
+    const alertEl = document.getElementById("collAlertMsg");
+    alertEl.innerText = "";
+    if (!id && !sc) { alert("Consumer ID वा SCNO लेख्नुहोस्।"); return; }
+
+    const found = findGroupedPaymentConsumers(id, sc, "");
+    if (!found.length) { alert("तपाईंको Branch मा Payment विवरण भेटिएन।"); return; }
+
+    const paidKeys = getPaidBillKeys();
+    const activeLogs = collGetLogs();
+    const validPaidKeys = new Set(
+      [...paidKeys].filter(k => {
+        const parts = k.split("|");
+        const kDate = parts[0] || "", kSc = parts[1] || "", kId = parts[2] || "";
+        return activeLogs.some(r =>
+          String(r.nep_date || "").trim() === kDate &&
+          String(r.scno || "").trim().toLowerCase() === kSc &&
+          String(r.id || "").trim() === kId
+        );
+      })
+    );
+    savePaidBillKeys(validPaidKeys);
+
+    const alreadyPaid = found.filter(item =>
+      validPaidKeys.has(`${collActiveDate}|${item.scno.toLowerCase()}|${item.id}`)
+    );
+    if (alreadyPaid.length > 0 && alreadyPaid.length === found.length) {
+      alertEl.innerText = "⚠️ यो ग्राहकको बिल काटिसकिएको छ, फेरि काट्न मिल्दैन।";
+      alert("यो ग्राहकको बिल काटिसकिएको छ, फेरि काट्न मिल्दैन।");
+      return;
+    }
+
+    found.forEach(item => {
+      const pKey = `${collActiveDate}|${item.scno.toLowerCase()}|${item.id}`;
+      if (validPaidKeys.has(pKey)) return;
+      if (!collItems.some(x => x.key === item.key)) {
+        collItems.push(Object.assign({}, item, { csvBaseTotal: item.total, payAmt: item.total }));
+      }
+    });
+    document.getElementById("collIdInput").value = "";
+    document.getElementById("collScnoInput").value = "";
+    collRenderTable();
+  }
+
+  function collRemoveItem(i) { collItems.splice(i, 1); collRenderTable(); }
+  function collClearList() { collItems = []; collRenderTable(); }
+  function collUpdateRowPay(i, v) {
+    if (!collItems[i]) return;
+    const b = collItems[i].csvBaseTotal !== undefined ? collItems[i].csvBaseTotal : collItems[i].total;
+    const n = parseFloat(v);
+    collItems[i].payAmt = isNaN(n) ? b : n;
+    collRenderTable();
+  }
+
+  function collOpenLens(idx) {
+    const r = collItems[idx]; if (!r) return;
+    document.getElementById("modalTitle").innerHTML = `🔍 ${r.name} (${r.scno} | ID: ${r.id})`;
+    let html = `<p style="margin-top:0;">Load: <b>${r.load}</b> | File Date: <b>${r.fileDate}</b></p><table><tr><th>DUE MONTH</th><th class="num">DUE AMT</th><th class="num">REB/PEN %</th><th class="num">SUB-TOTAL</th></tr>`;
+    r.allRows.forEach(d => {
+      const cls = d.isRebate ? "pct-rebate" : "pct-fine";
+      const sub = d.subTotal !== undefined ? d.subTotal : d.dueAmt;
+      html += `<tr><td><b>${d.label}</b></td><td class="num">${d.dueAmt.toFixed(2)}</td><td class="num ${cls}">${d.pctLabel}</td><td class="num"><b>${sub.toFixed(2)}</b></td></tr>`;
+    });
+    document.getElementById("modalBody").innerHTML = html + "</table>";
+    document.getElementById("detailModal").style.display = "flex";
+  }
+
+  function collRenderTable() {
+    const tb = document.getElementById("collTableBody"); let sumPaid = 0;
+    tb.innerHTML = collItems.map((r, i) => {
+      const b = r.csvBaseTotal !== undefined ? r.csvBaseTotal : r.total; r.csvBaseTotal = b; sumPaid += r.payAmt;
+      return `<tr>
+        <td>${r.id}</td>
+        <td style="text-align:center;"><span class="lens-btn" onclick="collOpenLens(${i})">🔍</span></td>
+        <td><b>${r.scno}</b></td><td>${r.name}</td>
+        <td class="num">${r.dueAmt.toFixed(2)}</td>
+        <td class="num pct-rebate">${r.rebateAmt.toFixed(2)}</td>
+        <td class="num pct-fine">${r.penaltyAmt.toFixed(2)}</td>
+        <td class="num">${r.otherAmt.toFixed(2)}</td>
+        <td class="num">${r.vatAmt.toFixed(2)}</td>
+        <td class="num cashback-green">${r.cashBackAmt > 0 ? "-" + r.cashBackAmt.toFixed(2) : "0.00"}</td>
+        <td class="num"><input type="number" step="0.01" value="${r.payAmt.toFixed(2)}" onchange="collUpdateRowPay(${i}, this.value)" style="width:105px;text-align:right;font-weight:700;"></td>
+        <td class="no-print"><button type="button" class="btn-rem-row" onclick="collRemoveItem(${i})">✖</button></td>
+      </tr>`;
+    }).join("");
+    document.getElementById("collCount").innerText = collItems.length;
+    document.getElementById("collPaidTotal").innerText = sumPaid.toFixed(2);
+    const fEl = document.getElementById("collFurnishedInput");
+    if (document.activeElement !== fEl) fEl.value = sumPaid.toFixed(2);
+    collRecalcSummary();
+  }
+
+  function collRecalcSummary() {
+    const sumPaid = collItems.reduce((s, r) => s + r.payAmt, 0);
+    const fRaw = parseFloat(document.getElementById("collFurnishedInput").value);
+    const furnished = isNaN(fRaw) ? sumPaid : fRaw;
+    const refund = furnished > sumPaid ? (furnished - sumPaid) : 0;
+    const diffRow = document.getElementById("collDiffRow"), lbl = document.getElementById("collExcessLabel");
+    if (refund <= 0.005) diffRow.style.display = "none";
+    else { diffRow.style.display = "flex"; lbl.innerHTML = `<span class="pct-fine">${refund.toFixed(2)}</span>`; }
+  }
+
+  function next16DigitReceiptNo(dateStr) {
+    const p = String(dateStr || "12-POU-2083").trim().split(/[-/.\s]+/);
+    const day = String(p[0] || "12").replace(/\D/g, "").padStart(2, "0").slice(-2);
+    const monRaw = String(p[1] || "POU").toUpperCase();
+    const month = NEP_MONTH_NUM[monRaw] || monRaw.replace(/\D/g, "").padStart(2, "0").slice(-2) || "09";
+    const year = String(p[2] || "2083").replace(/\D/g, "").padStart(4, "0").slice(-4);
+    const prefix = `1061${year}${day}${month}`, seqKey = `${COLL_SEQ_KEY}_${prefix}`;
+    let seq = 0; try { seq = parseInt(localStorage.getItem(seqKey) || "0", 10) || 0; } catch (_) {}
+    seq += 1; try { localStorage.setItem(seqKey, String(seq)); } catch (_) {}
+    return prefix + String(seq).padStart(5, "0");
+  }
+
+  function collGetLogs() { try { return JSON.parse(localStorage.getItem(COLL_LOG_KEY) || "[]"); } catch (_) { return []; } }
+  function collSaveLogs(l) { try { localStorage.setItem(COLL_LOG_KEY, JSON.stringify(l)); } catch (_) {} }
+  function collGetCancelledLogs() { try { return JSON.parse(localStorage.getItem(COLL_CANCEL_LOG_KEY) || "[]"); } catch (_) { return []; } }
+  function collSaveCancelledLogs(l) { try { localStorage.setItem(COLL_CANCEL_LOG_KEY, JSON.stringify(l)); } catch (_) {} }
+  function collGetDriveQueue() { try { return JSON.parse(localStorage.getItem(COLL_DRIVE_QUEUE_KEY) || "[]"); } catch (_) { return []; } }
+  function collSaveDriveQueue(q) { try { localStorage.setItem(COLL_DRIVE_QUEUE_KEY, JSON.stringify(q)); } catch (_) {} }
+
+  function buildCollectionCsv(entries) {
+    const hdr = ["RCPT_NO_16","NEP_DATE","BRANCH","CASHIER","MODE","SCNO","ID","NAME","UPTO","BILL_AMT","REB_PEN","OB_AMT","VAT_AMT","CASH_BACK","NET_PAYABLE","PAY_AMT","EXCESS","AMT_TAKEN","REFUND"];
+    return [hdr.join(",")].concat(entries.map(e =>
+      [e.rcpt_no,e.nep_date,e.branch,e.cashier,e.mode,e.scno,e.id,e.name,e.upto,e.bill_amt,e.reb_pen,e.ob_amt,e.vat_amt,e.cash_back,e.net_payable,e.pay_amt,e.excess,e.amt_taken,e.refund]
+      .map(v => '"' + String(v || "").replace(/"/g, '""') + '"').join(",")
+    )).join("\n");
+  }
+
+  async function syncCollectionQueueToDrive() {
+    const q = collGetDriveQueue(), badge = document.getElementById("collDriveSyncBadge");
+    if (!q.length) { if (badge) badge.innerText = "Synced"; return; }
+    if (!navigator.onLine) { if (badge) badge.innerText = `Data Sync: Offline (${q.length})`; return; }
+    const rem = [];
+    for (const p of q) {
+      if (!p || (p.source !== "collection_csv" && p.source !== "branch_csv_upload")) continue;
+      try {
+        await fetch(COLL_GS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(p) });
+      } catch (_) { rem.push(p); }
+    }
+    collSaveDriveQueue(rem);
+    if (badge) badge.innerText = rem.length ? `Data Sync: Pending (${rem.length})` : "Synced";
+  }
+
+  function printCollectionEntries(entries, isReprint = false) {
+    const slip = (e) => `<div class="slip">
+      <div class="f-rcpt">${e.rcpt_no}</div>
+      <div class="f-seq">${e.copy_seq}${isReprint ? " (REPRINT)" : ""}</div>
+      <div class="f-cashier">${e.cashier}</div>
+      <div class="f-mode">${e.mode}</div>
+      <div class="f-date">${e.nep_date}</div>
+      <div class="f-id">${e.id}</div>
+      <div class="f-scno">${e.scno}</div>
+      <div class="f-name">${e.name}</div>
+      <div class="f-pct">${e.pct}</div>
+      <div class="f-bill">${e.bill_amt}</div>
+      <div class="f-reb">${e.reb_pen}</div>
+      <div class="f-upto">${e.upto}</div>
+      <div class="f-ob">${e.ob_amt}</div>
+      <div class="f-net">${e.net_payable}</div>
+      <div class="f-vat">VAT Amt: ${e.vat_amt}</div>
+      <div class="f-paid">${e.pay_amt}</div>
+      <div class="f-excess">${parseFloat(e.excess) > 0 ? "Excess: " + e.excess : ""}</div>
+      <div class="f-taken">Taken Amt: ${e.amt_taken}</div>
+      <div class="f-refund">Refund Amt: ${e.refund}</div>
+    </div>`;
+    const w = window.open("", "_blank");
+    if (w) {
+      w.document.write(`<html><head><meta charset="UTF-8"><style>
+        @page{size:8.50in 4.00in;margin:0.00in;}
+        body{font-family:'Courier New',monospace;margin:0;color:#000;font-size:10px;}
+        .sheet{position:relative;width:8.50in;height:4.00in;page-break-after:always;}
+        .sheet:last-child{page-break-after:auto;}
+        .slip{position:relative;width:4.25in;height:4.00in;float:left;}
+        .slip>div{position:absolute;white-space:nowrap;}
+        .f-rcpt{top:0.82in;left:1.25in;font-weight:700;}.f-seq{top:0.82in;left:3.35in;font-weight:700;}
+        .f-cashier{top:0.98in;left:2.95in;font-weight:700;}.f-mode{top:1.13in;left:2.95in;font-weight:700;}
+        .f-date{top:1.04in;left:1.05in;}.f-id{top:1.24in;left:1.05in;}.f-scno{top:1.24in;left:2.95in;}
+        .f-name{top:1.44in;left:1.05in;font-weight:700;}.f-pct{top:1.96in;left:0.72in;}
+        .f-bill{top:1.96in;left:1.55in;text-align:right;}.f-reb{top:1.96in;left:2.48in;text-align:right;}
+        .f-upto{top:1.96in;left:3.22in;}.f-ob{top:2.86in;left:1.35in;text-align:right;}
+        .f-net{top:3.08in;left:1.35in;text-align:right;}.f-vat{top:3.08in;left:2.15in;}
+        .f-paid{top:3.08in;left:3.45in;font-weight:700;text-align:right;}
+        .f-excess{top:3.30in;left:2.55in;font-weight:700;}
+        .f-taken{top:3.56in;left:0.45in;font-weight:700;}.f-refund{top:3.56in;left:2.15in;font-weight:700;}
+      </style></head><body>` + entries.map(e => `<div class="sheet">${slip(e)}${slip(e)}</div>`).join("") + `</body></html>`);
+      w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
+    }
+  }
+
+  function collReprintReceipt(rcptNo) {
+    const found = collGetLogs().find(r => r.rcpt_no === rcptNo);
+    if (!found) { alert("रसिद भेटिएन।"); return; }
+    printCollectionEntries([found], true);
+  }
+
+  function collResetPaymentBoxAfterSubmit() {
+    collItems = [];
+    const fEl = document.getElementById("collFurnishedInput"); if (fEl) fEl.value = "0.00";
+    const idEl = document.getElementById("collIdInput"); if (idEl) idEl.value = "";
+    const scEl = document.getElementById("collScnoInput"); if (scEl) scEl.value = "";
+    collRenderTable();
+  }
+
+  async function collSubmitAndPrint() {
+    if (!collActiveUser || !collActiveDate) { openLoginModal("user"); return; }
+    if (!collItems.length) { alert("पहिले Consumer Add गर्नुहोस्।"); return; }
+
+    const paidKeys = getPaidBillKeys();
+    const totalCount = collItems.length;
+    const payMode = document.getElementById("collModeSelect").value || "Cash";
+    const sumPaid = collItems.reduce((s, r) => s + r.payAmt, 0);
+    const fRaw = parseFloat(document.getElementById("collFurnishedInput").value);
+    const amtTaken = isNaN(fRaw) ? sumPaid : fRaw;
+    const refundAmt = amtTaken > sumPaid ? (amtTaken - sumPaid) : 0;
+
+    const entries = collItems.map((r, i) => {
+      const b = r.csvBaseTotal !== undefined ? r.csvBaseTotal : r.total;
+      const ex = r.payAmt > b ? (r.payAmt - b) : 0;
+      return {
+        rcpt_no: next16DigitReceiptNo(collActiveDate),
+        copy_seq: `${i + 1} Of ${totalCount}`,
+        nep_date: collActiveDate, branch: collActiveBranch, cashier: collActiveUser, mode: payMode,
+        scno: r.scno, id: r.id, name: r.name, upto: r.singleMonth, pct: r.pctLabel || "0%",
+        bill_amt: r.dueAmt.toFixed(2), reb_pen: r.adjAmt.toFixed(2), ob_amt: r.otherAmt.toFixed(2),
+        vat_amt: r.vatAmt.toFixed(2), cash_back: r.cashBackAmt.toFixed(2),
+        net_payable: b.toFixed(2), pay_amt: r.payAmt.toFixed(2),
+        excess: ex.toFixed(2), amt_taken: amtTaken.toFixed(2), refund: refundAmt.toFixed(2)
+      };
+    });
+
+    const logs = collGetLogs();
+    entries.forEach(e => { logs.push(e); paidKeys.add(`${e.nep_date}|${e.scno.toLowerCase()}|${e.id}`); });
+    collSaveLogs(logs); savePaidBillKeys(paidKeys);
+
+    const q = collGetDriveQueue();
+    q.push({
+      action: "upsert", source: "collection_csv", folderName: "ConsData",
+      fileName: `Collection_${getBranchCodeFromName(collActiveBranch)}_${collActiveDate.replace(/\s+/g, "_")}.csv`,
+      branch: collActiveBranch, nep_date: collActiveDate, cashier: collActiveUser,
+      csv_content: buildCollectionCsv(entries), records: entries
+    });
+    collSaveDriveQueue(q);
+    await syncCollectionQueueToDrive();
+
+    printCollectionEntries(entries, false);
+    collResetPaymentBoxAfterSubmit();
+    document.getElementById("collAlertMsg").style.color = "#15803d";
+    document.getElementById("collAlertMsg").innerText = `✅ Submit & Print सम्पन्न भयो (${entries.length} ग्राहक)।`;
+  }
+
+  function toggleCollectionReportBox() {
+    const b = document.getElementById("collReportBox");
+    b.style.display = b.style.display === "none" ? "block" : "none";
+    applyBranchReportAccess();
+    if (b.style.display === "block") collRenderReport();
+  }
+
+  function collGetFilteredLogs() {
+    const dt = document.getElementById("collRepDateInput").value.trim();
+    const isSuper = collActiveRole === "admin";
+    const br = isSuper ? document.getElementById("collRepBranchInput").value.trim() : collActiveBranch;
+    const cs = document.getElementById("collRepCashierInput").value.trim().toUpperCase();
+    return collGetLogs().filter(r => (!dt || r.nep_date === dt) && (!br || r.branch === br) && (!cs || String(r.cashier || "").toUpperCase().includes(cs)));
+  }
+
+  async function collDeleteRowPermanent(rcptNo, scno, nepDate, rowBranch) {
+    if (!canDeleteRow(rowBranch)) { alert("यो branch को data delete गर्ने अनुमति छैन।"); return; }
+    if (!confirm(`Rcpt ${rcptNo} स्थायी रूपमा delete गर्ने हो?`)) return;
+
+    const logs = collGetLogs(), target = logs.find(r => String(r.rcpt_no) === String(rcptNo));
+    collSaveLogs(logs.filter(r => String(r.rcpt_no) !== String(rcptNo)));
+
+    const cLogs = collGetCancelledLogs();
+    cLogs.push(Object.assign({}, target || { rcpt_no: rcptNo, scno, nep_date: nepDate, branch: rowBranch }, { cancelled_by: collActiveUser, cancelled_at: new Date().toISOString() }));
+    collSaveCancelledLogs(cLogs);
+
+    const paidKeys = getPaidBillKeys(), scLower = String(scno || "").trim().toLowerCase();
+    [...paidKeys].forEach(k => { if (k.startsWith(`${nepDate}|${scLower}|`) || k.endsWith(`|${scLower}`)) paidKeys.delete(k); });
+    savePaidBillKeys(paidKeys);
+
+    try {
+      const res = await fetch(COLL_GS_URL, {
+        method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ source: "collection_delete_row", adminUser: sessionCreds.user, adminPwd: sessionCreds.pwd, branch: rowBranch, rcpt_no: rcptNo, scno, nep_date: nepDate, reason: "Deleted from report" })
+      });
+      const data = await res.json();
+      if (data && data.status !== "ok") alert("Drive delete error: " + (data.message || ""));
+    } catch (_) { alert("Data delete गर्न सकिएन"); }
+    await collRenderReport();
+  }
+
+  async function collRenderReport() {
+    const wrap = document.getElementById("collReportWrap");
+    let localRows = collGetLogs();
+    try {
+      const res = await fetch(COLL_GS_URL + "?action=get_collections&_t=" + Date.now());
+      const data = await res.json();
+      if (data && data.status === "ok" && Array.isArray(data.records)) { localRows = data.records; collSaveLogs(localRows); }
+    } catch (_) {}
+    const dt = document.getElementById("collRepDateInput").value.trim();
+    const isSuper = collActiveRole === "admin";
+    const br = isSuper ? document.getElementById("collRepBranchInput").value.trim() : collActiveBranch;
+    const cs = document.getElementById("collRepCashierInput").value.trim().toUpperCase();
+    const rows = localRows.filter(r => (!dt || String(r.nep_date || "").trim() === dt) && (!br || String(r.branch || "").trim() === br) && (!cs || String(r.cashier || "").toUpperCase().includes(cs)));
+    if (!rows.length) { wrap.innerHTML = "<p>डेटा भेटिएन।</p>"; return; }
+    const sum = rows.reduce((s, r) => s + (parseFloat(r.pay_amt) || 0), 0);
+    wrap.innerHTML = `<table><thead><tr><th>SN</th><th>Date</th><th>Branch</th><th>Cashier</th><th>Mode</th><th>Rcpt No</th><th>SCNO</th><th>ID</th><th>Name</th><th class="num">Paid</th><th class="num">Refund</th><th class="no-print">Action</th></tr></thead><tbody>` +
+      rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.nep_date || ""}</td><td>${r.branch || ""}</td><td>${r.cashier || ""}</td><td>${r.mode || "Cash"}</td><td>${r.rcpt_no || ""}</td><td>${r.scno || ""}</td><td>${r.id || ""}</td><td>${r.name || ""}</td><td class="num"><b>${r.pay_amt || "0.00"}</b></td><td class="num pct-fine">${r.refund || "0.00"}</td><td class="no-print"><button type="button" onclick="collReprintReceipt('${r.rcpt_no}')" style="padding:3px 8px;font-size:11px;">🖨️ Reprint</button>${canDeleteRow(r.branch) ? ` <button type="button" onclick="collDeleteRowPermanent('${r.rcpt_no}','${r.scno}','${r.nep_date}','${r.branch}')" style="padding:3px 8px;font-size:11px;background:#dc2626;">🗑️ Del</button>` : ""}</td></tr>`).join("") +
+      `<tr style="background:#e6edf5;font-weight:bold;"><td colspan="9" style="text-align:right;">Total Paid:</td><td class="num">${sum.toFixed(2)}</td><td colspan="2"></td></tr></tbody></table>`;
+  }
+
+  async function collRenderCancelledReport() {
+    const wrap = document.getElementById("collReportWrap");
+    let list = collGetCancelledLogs();
+    try {
+      const res = await fetch(COLL_GS_URL + "?action=get_cancelled&_t=" + Date.now());
+      const data = await res.json();
+      if (data && data.status === "ok" && Array.isArray(data.records)) { list = data.records; collSaveCancelledLogs(list); }
+    } catch (_) {}
+    const dt = document.getElementById("collRepDateInput").value.trim();
+    const isSuper = collActiveRole === "admin";
+    const br = isSuper ? document.getElementById("collRepBranchInput").value.trim() : collActiveBranch;
+    const cs = document.getElementById("collRepCashierInput").value.trim().toUpperCase();
+    const rows = list.filter(r => (!dt || r.nep_date === dt) && (!br || r.branch === br) && (!cs || String(r.cashier || "").toUpperCase().includes(cs)));
+    if (!rows.length) { wrap.innerHTML = "<p>Cancelled/Deleted डेटा भेटिएन।</p>"; return; }
+    wrap.innerHTML = `<h4 style="margin:6px 0;color:#b91c1c;">🚫 Cancelled / Deleted Consumers Report</h4><table><thead><tr><th>SN</th><th>Date</th><th>Branch</th><th>Cashier</th><th>Rcpt No</th><th>SCNO</th><th>ID</th><th>Name</th><th class="num">Paid</th><th>By</th><th>Time</th></tr></thead><tbody>` +
+      rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.nep_date || ""}</td><td>${r.branch || ""}</td><td>${r.cashier || ""}</td><td>${r.rcpt_no || ""}</td><td>${r.scno || ""}</td><td>${r.id || ""}</td><td>${r.name || ""}</td><td class="num">${r.pay_amt || "0.00"}</td><td>${r.cancelled_by || ""}</td><td>${r.cancelled_at || ""}</td></tr>`).join("") +
+      `</tbody></table>`;
+  }
+
+  function collExportReportCsv() {
+    const rows = collGetFilteredLogs(); if (!rows.length) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + buildCollectionCsv(rows)], { type: "text/csv;charset=utf-8;" }));
+    a.download = "Collection_Report_" + (document.getElementById("collRepDateInput").value || "ALL") + ".csv";
+    a.click();
+  }
+
+  function collPrintReport() {
+    const w = window.open("", "_blank");
+    w.document.write(`<html><head><style>table{width:100%;border-collapse:collapse;font-size:11px;}th,td{border:1px solid #000;padding:4px;}.num{text-align:right;}.no-print{display:none;}</style></head><body><h3>NEA DCS — Collection Report (${collActiveBranch})</h3>${document.getElementById("collReportWrap").innerHTML}</body></html>`);
+    w.document.close(); setTimeout(() => w.print(), 250);
+  }
+
+  window.addEventListener("online", () => { syncCollectionQueueToDrive(); });
+  document.addEventListener("DOMContentLoaded", function() {
+    populateBranchDropdowns();
+    initNepaliDateSelectors();
+    setLoginMode("user");
+    initAndSyncData();
+    loadAuthConfigFromDrive();
+  });
 </script>
-
 </body>
 </html>
