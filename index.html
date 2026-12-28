@@ -1096,25 +1096,25 @@
         .sheet:last-child{page-break-after:auto;}
         .slip{position:relative;width:4.25in;height:4.00in;float:left;}
         .slip>div{position:absolute;white-space:nowrap;font-weight:900;}
-        .f-seq{top:0.68in;left:3.25in;font-size:12px;}
+        .f-seq{top:0.66in;left:3.25in;font-size:12px;}
         .f-rcpt{top:0.84in;left:1.05in;font-size:13.5px;}
         .f-cashier{top:0.84in;left:2.95in;font-size:13px;}
-        .f-date{top:1.04in;left:1.05in;font-size:13px;}
-        .f-mode{top:1.04in;left:2.95in;font-size:13px;}
-        .f-id{top:1.24in;left:1.05in;font-size:13.5px;}
-        .f-scno{top:1.24in;left:2.95in;font-size:13.5px;}
-        .f-name{top:1.44in;left:1.05in;font-size:13.5px;}
-        .f-pct{top:1.98in;left:0.70in;font-size:12.5px;}
-        .f-bill{top:1.98in;left:1.52in;text-align:right;font-size:14px;}
-        .f-reb{top:1.98in;left:2.46in;text-align:right;font-size:13.5px;}
-        .f-upto{top:1.98in;left:3.20in;font-size:12.5px;}
-        .f-ob{top:2.88in;left:1.30in;text-align:right;font-size:13.5px;}
-        .f-net{top:3.10in;left:1.30in;text-align:right;font-size:14px;}
-        .f-vat{top:3.10in;left:2.12in;font-size:12px;}
-        .f-paid{top:3.10in;left:3.38in;font-size:15.5px;text-align:right;}
-        .f-excess{top:3.34in;left:2.52in;font-size:12.5px;}
-        .f-taken{top:3.58in;left:0.42in;font-size:14px;}
-        .f-refund{top:3.58in;left:2.12in;font-size:14px;}
+        .f-date{top:1.07in;left:1.05in;font-size:13px;}
+        .f-mode{top:1.07in;left:2.95in;font-size:13px;}
+        .f-id{top:1.30in;left:1.05in;font-size:13.5px;}
+        .f-scno{top:1.30in;left:2.95in;font-size:13.5px;}
+        .f-name{top:1.53in;left:1.05in;font-size:13.5px;}
+        .f-pct{top:2.02in;left:0.70in;font-size:12.5px;}
+        .f-bill{top:2.02in;left:1.52in;text-align:right;font-size:14px;}
+        .f-reb{top:2.02in;left:2.46in;text-align:right;font-size:13.5px;}
+        .f-upto{top:2.02in;left:3.20in;font-size:12.5px;}
+        .f-ob{top:2.90in;left:1.30in;text-align:right;font-size:13.5px;}
+        .f-net{top:3.12in;left:1.30in;text-align:right;font-size:14px;}
+        .f-vat{top:3.12in;left:2.12in;font-size:13.5px;}
+        .f-paid{top:3.12in;left:3.38in;font-size:15.5px;text-align:right;}
+        .f-excess{top:3.36in;left:2.52in;font-size:12.5px;}
+        .f-taken{top:3.60in;left:0.42in;font-size:13.5px;}
+        .f-refund{top:3.60in;left:2.12in;font-size:13.5px;}
       </style></head><body>` + entries.map(e => `<div class="sheet">${slip(e)}${slip(e)}</div>`).join("") + `</body></html>`);
       w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
     }
