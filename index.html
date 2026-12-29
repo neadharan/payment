@@ -1095,40 +1095,38 @@
         .sheet{position:relative;width:8.50in;height:4.00in;page-break-after:always;}
         .sheet:last-child{page-break-after:auto;}
         .slip{position:relative;width:4.25in;height:4.00in;float:left;}
-        /* slip>div: सबै फिल्डको आधार; top घटाए माथि, बढाए तल; left घटाए बायाँ, बढाए दायाँ */
         .slip>div{position:absolute;white-space:nowrap;font-weight:900;}
 
-        /* Seq (1 of 1): top घटाए माथि सर्छ, font-size बढाए ठूलो हुन्छ */
+        /* Seq (1 of 1) - जस्ताको तस्तै */
         .f-seq{top:0.62in;left:3.18in;font-size:12px;}
 
-        /* बायाँ कलम (Rcpt, Date, ID, Name): ग्याप अझै घटाएर 0.11in बनाइएको */
-        .f-rcpt{top:0.84in;left:1.08in;font-size:13.5px;}
-        .f-date{top:0.95in;left:1.08in;font-size:13px;}
-        .f-id{top:1.06in;left:1.08in;font-size:13.5px;}
-        .f-name{top:1.17in;left:1.08in;font-size:13.5px;}
+        /* बायाँ कलम (Rcpt, Date, ID, Name) - मात्र left हल्का बायाँ सारिएको (1.08in -> 0.98in) */
+        .f-rcpt{top:0.84in;left:0.98in;font-size:13.5px;}
+        .f-date{top:0.95in;left:0.98in;font-size:13px;}
+        .f-id{top:1.06in;left:0.98in;font-size:13.5px;}
+        .f-name{top:1.17in;left:0.98in;font-size:13.5px;}
 
-        /* दायाँ कलम (Cashier, Mode, SCNO): बायाँसँग सिधा लाइनमा */
-        .f-cashier{top:0.84in;left:2.86in;font-size:13px;}
-        .f-mode{top:0.95in;left:2.86in;font-size:13px;}
-        .f-scno{top:1.06in;left:2.86in;font-size:13.5px;}
+        /* दायाँ कलम (Cashier, Mode, SCNO) - मात्र left हल्का बायाँ सारिएको (2.86in -> 2.76in) */
+        .f-cashier{top:0.84in;left:2.76in;font-size:13px;}
+        .f-mode{top:0.95in;left:2.76in;font-size:13px;}
+        .f-scno{top:1.06in;left:2.76in;font-size:13.5px;}
 
-        /* +25% / Bill Amt / Reb/Pen / Upto: हेडरसँगको ग्याप घटाउन 1.84in बाट 1.66in मा सारिएको */
+        /* +25% / Bill Amt / Reb/Pen / Upto - जस्ताको तस्तै */
         .f-pct{top:1.66in;left:0.65in;font-size:12.5px;}
         .f-bill{top:1.66in;left:1.54in;text-align:right;font-size:14px;}
         .f-reb{top:1.66in;left:2.52in;text-align:right;font-size:13.5px;}
         .f-upto{top:1.66in;left:3.30in;font-size:12.5px;}
 
-        /* Other Bill Amt: तलको लाइनसँग नजुध्ने गरी हल्का माथि */
+        /* Other Bill Amt - जस्ताको तस्तै */
         .f-ob{top:2.78in;left:1.28in;text-align:right;font-size:13.5px;}
 
-        /* Net Payable, VAT Amt, Total Paid: हल्का माथि सारिएको */
-        .f-net{top:2.96in;left:1.28in;text-align:right;font-size:14px;}
-        .f-vat{top:2.96in;left:2.15in;font-size:13.5px;}
-        .f-paid{top:2.96in;left:3.46in;font-size:15.5px;text-align:right;}
+        /* Net Payable, VAT Amt, Paid - मात्र left हल्का बायाँ सारिएको */
+        .f-net{top:2.96in;left:1.18in;text-align:right;font-size:14px;}
+        .f-vat{top:2.96in;left:2.02in;font-size:13.5px;}
+        .f-paid{top:2.96in;left:3.34in;font-size:15.5px;text-align:right;}
 
+        /* Excess, Taken Amt, Refund Amt - जस्ताको तस्तै */
         .f-excess{top:3.18in;left:2.56in;font-size:12.5px;}
-
-        /* Taken Amt र Refund Amt: बोर्डर लाइनभन्दा माथि */
         .f-taken{top:3.44in;left:0.38in;font-size:13.5px;}
         .f-refund{top:3.44in;left:2.18in;font-size:13.5px;}
       </style></head><body>` + entries.map(e => `<div class="sheet">${slip(e)}${slip(e)}</div>`).join("") + `</body></html>`);
