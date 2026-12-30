@@ -1097,25 +1097,26 @@
         .slip{position:relative;width:4.25in;height:4.00in;float:left;}
         .slip>div{position:absolute;white-space:nowrap;font-size:13px;font-weight:900;}
 
-        /* Seq (1 of 1) */
-        .f-seq{top:0.62in;left:2.95in;}
+        /* ४. Seq (rcpt count of): दुवै साईडमा हल्का <left सारिएको र font-size:10px राखिएको */
+        .f-seq{top:0.62in;left:2.75in;font-size:10px;}
 
-        /* बायाँ कलम (Rcpt, Date, ID, Name) */
+        /* १. Rcpt, Date, ID, Name: सबै Rcpt कै सुरु मुखमा सिधा हुने गरी left:0.74in */
         .f-rcpt{top:0.92in;left:0.74in;}
-        .f-date{top:1.03in;left:0.92in;}
-        .f-id{top:1.14in;left:0.92in;}
-        .f-name{top:1.25in;left:0.92in;}
+        .f-date{top:1.03in;left:0.74in;}
+        .f-id{top:1.14in;left:0.74in;}
+        .f-name{top:1.25in;left:0.74in;}
 
         /* दायाँ कलम (Cashier, Mode, SCNO) */
         .f-cashier{top:0.92in;left:3.04in;}
         .f-mode{top:1.03in;left:3.04in;}
         .f-scno{top:1.14in;left:3.04in;}
 
-        /* +25% / Bill Amt / Reb/Pen / Upto */
-        .f-pct{top:1.66in;left:0.48in;}
+        /* ३. +25% / Bill Amt / Reb/Pen / Upto: हल्का right> सारिएको र बीचको <space> कम बनाइएको */
+        .f-pct{top:1.66in;left:0.62in;}
         .f-bill{top:1.66in;left:1.38in;text-align:right;}
-        .f-reb{top:1.66in;left:2.38in;text-align:right;}
-        .f-upto{top:1.66in;left:3.16in;}
+        .f-reb{top:1.66in;left:2.20in;text-align:right;}
+        /* Upto को लामो text हुने भएकाले सानो font-size:10px राखिएको */
+        .f-upto{top:1.66in;left:2.85in;font-size:10px;}
 
         /* Other Bill Amt */
         .f-ob{top:2.78in;left:1.20in;text-align:right;}
@@ -1128,27 +1129,28 @@
         /* Excess Bill */
         .f-excess{top:3.10in;left:2.44in;}
 
-        /* Taken Amt र Refund Amt */
-        .f-taken{top:3.22in;left:0.32in;}
+        /* २. Taken Amt कार्यालय प्रतीमा मात्र हल्का right> तिर सारिएको (0.32in -> 0.48in) */
+        .f-taken{top:3.22in;left:0.48in;}
         .f-refund{top:3.22in;left:2.10in;}
 
-        /* ग्राहक प्रती (दोस्रो कपी): थप बायाँ (-0.12in) */
-        .slip:last-child .f-seq{left:2.83in;}
-        .slip:last-child .f-rcpt{left:0.62in;}
+        /* ग्राहक प्रती (दोस्रो कपी) */
+        .slip:last-child .f-seq{left:2.63in;font-size:10px;}
+        .slip:last-child .f-rcpt,
         .slip:last-child .f-date,
         .slip:last-child .f-id,
-        .slip:last-child .f-name{left:0.80in;}
+        .slip:last-child .f-name{left:0.62in;}
         .slip:last-child .f-cashier,
         .slip:last-child .f-mode,
         .slip:last-child .f-scno{left:2.92in;}
-        .slip:last-child .f-pct{left:0.36in;}
+        .slip:last-child .f-pct{left:0.50in;}
         .slip:last-child .f-bill{left:1.26in;}
-        .slip:last-child .f-reb{left:2.26in;}
-        .slip:last-child .f-upto{left:3.04in;}
+        .slip:last-child .f-reb{left:2.08in;}
+        .slip:last-child .f-upto{left:2.73in;font-size:10px;}
         .slip:last-child .f-net{left:0.84in;}
         .slip:last-child .f-vat{left:1.70in;}
         .slip:last-child .f-paid{left:3.00in;}
         .slip:last-child .f-excess{left:2.32in;}
+        .slip:last-child .f-taken{left:0.32in;}
       </style></head><body>` + entries.map(e => `<div class="sheet">${slip(e)}${slip(e)}</div>`).join("") + `</body></html>`);
       w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
     }
