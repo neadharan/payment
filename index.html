@@ -1100,16 +1100,16 @@
         /* Seq (rcpt count of) */
         .f-seq{top:0.62in;left:2.75in;font-size:10px;}
 
-        /* १. कार्यालय प्रतीको Rcpt, Date, ID, Name लाई हल्का right> सारिएको (0.74in -> 0.86in) */
+        /* कार्यालय प्रतीको Rcpt, Date, ID, Name */
         .f-rcpt{top:0.92in;left:0.86in;}
         .f-date{top:1.03in;left:0.86in;}
         .f-id{top:1.14in;left:0.86in;}
         .f-name{top:1.25in;left:0.86in;}
 
-        /* दायाँ कलम (Cashier, Mode, SCNO) */
-        .f-cashier{top:0.92in;left:3.04in;}
-        .f-mode{top:1.03in;left:3.04in;}
-        .f-scno{top:1.14in;left:3.04in;}
+        /* दायाँ कलम (Cashier, Mode, SCNO) - कार्यालय प्रतीमा हल्का <Left सारिएको (3.04in -> 2.92in) */
+        .f-cashier{top:0.92in;left:2.92in;}
+        .f-mode{top:1.03in;left:2.92in;}
+        .f-scno{top:1.14in;left:2.92in;}
 
         /* +25% / Bill Amt / Reb/Pen / Upto */
         .f-pct{top:1.66in;left:0.62in;font-size:13px;}
@@ -1138,11 +1138,13 @@
         .slip:last-child .f-date,
         .slip:last-child .f-id,
         .slip:last-child .f-name{left:0.62in;}
+
+        /* ग्राहक प्रतीको Cashier, Mode, SCNO पनि हल्का <Left सारिएको (2.92in -> 2.80in) */
         .slip:last-child .f-cashier,
         .slip:last-child .f-mode,
-        .slip:last-child .f-scno{left:2.92in;}
+        .slip:last-child .f-scno{left:2.80in;}
 
-        /* २. ग्राहक प्रतीको +25% लाइनको data को font size कार्यालय प्रतीकै (13px, र Upto 10px) राखिएको */
+        /* ग्राहक प्रतीको +25% लाइन */
         .slip:last-child .f-pct{left:0.50in;font-size:13px;}
         .slip:last-child .f-bill{left:1.26in;font-size:13px;}
         .slip:last-child .f-reb{left:2.08in;font-size:13px;}
