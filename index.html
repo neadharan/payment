@@ -1091,56 +1091,64 @@
     if (w) {
       w.document.write(`<html><head><meta charset="UTF-8"><style>
         @page{size:8.50in 4.00in;margin:0.00in;}
-        body{font-family:'Courier New',monospace;margin:0;color:#000;font-size:12.5px;font-weight:900;}
+        body{font-family:'Courier New',monospace;margin:0;color:#000;font-size:13px;font-weight:900;}
         .sheet{position:relative;width:8.50in;height:4.00in;page-break-after:always;}
         .sheet:last-child{page-break-after:auto;}
         .slip{position:relative;width:4.25in;height:4.00in;float:left;}
-        .slip>div{position:absolute;white-space:nowrap;font-weight:900;}
+        .slip>div{position:absolute;white-space:nowrap;font-size:13px;font-weight:900;}
 
-        /* Seq (1 of 1) - जस्ताको तस्तै */
-        .f-seq{top:0.62in;left:3.18in;font-size:12px;}
+        /* Seq (1 of 1) */
+        .f-seq{top:0.62in;left:2.95in;}
 
-        /* ३. दुवै प्रतीको Rcpt No. हल्का बायाँ सारिएको (0.98in -> 0.86in) */
-        .f-rcpt{top:0.92in;left:0.86in;font-size:13.5px;}
-        .f-date{top:1.03in;left:0.98in;font-size:13px;}
-        .f-id{top:1.14in;left:0.98in;font-size:13.5px;}
-        .f-name{top:1.25in;left:0.98in;font-size:13.5px;}
+        /* बायाँ कलम (Rcpt, Date, ID, Name) */
+        .f-rcpt{top:0.92in;left:0.74in;}
+        .f-date{top:1.03in;left:0.92in;}
+        .f-id{top:1.14in;left:0.92in;}
+        .f-name{top:1.25in;left:0.92in;}
 
-        /* दायाँ कलम (Cashier, Mode, SCNO) - जस्ताको तस्तै */
-        .f-cashier{top:0.92in;left:2.76in;font-size:13px;}
-        .f-mode{top:1.03in;left:2.76in;font-size:13px;}
-        .f-scno{top:1.14in;left:2.76in;font-size:13.5px;}
+        /* दायाँ कलम (Cashier, Mode, SCNO) */
+        .f-cashier{top:0.92in;left:3.04in;}
+        .f-mode{top:1.03in;left:3.04in;}
+        .f-scno{top:1.14in;left:3.04in;}
 
-        /* +25% / Bill Amt / Reb/Pen / Upto - जस्ताको तस्तै */
-        .f-pct{top:1.66in;left:0.65in;font-size:12.5px;}
-        .f-bill{top:1.66in;left:1.54in;text-align:right;font-size:14px;}
-        .f-reb{top:1.66in;left:2.52in;text-align:right;font-size:13.5px;}
-        .f-upto{top:1.66in;left:3.30in;font-size:12.5px;}
+        /* +25% / Bill Amt / Reb/Pen / Upto */
+        .f-pct{top:1.66in;left:0.48in;}
+        .f-bill{top:1.66in;left:1.38in;text-align:right;}
+        .f-reb{top:1.66in;left:2.38in;text-align:right;}
+        .f-upto{top:1.66in;left:3.16in;}
 
-        /* Other Bill Amt - जस्ताको तस्तै */
-        .f-ob{top:2.78in;left:1.28in;text-align:right;font-size:13.5px;}
+        /* Other Bill Amt */
+        .f-ob{top:2.78in;left:1.20in;text-align:right;}
 
-        /* Net Payable, VAT Amt, Paid - जस्ताको तस्तै (VAT माथि सारिएको छैन) */
-        .f-net{top:2.96in;left:1.18in;text-align:right;font-size:14px;}
-        .f-vat{top:2.96in;left:2.02in;font-size:13.5px;}
-        .f-paid{top:2.96in;left:3.34in;font-size:15.5px;text-align:right;}
+        /* Net Payable, VAT Amt, Paid */
+        .f-net{top:2.96in;left:0.96in;text-align:right;}
+        .f-vat{top:2.96in;left:1.82in;}
+        .f-paid{top:2.96in;left:3.12in;text-align:right;}
 
-        .f-excess{top:3.10in;left:2.56in;font-size:12.5px;}
+        /* Excess Bill */
+        .f-excess{top:3.10in;left:2.44in;}
 
-        /* २. Taken Amt र Refund Amt लाई VAT Amt (2.96in) तिर माथि सारिएको (3.44in -> 3.22in) */
-        .f-taken{top:3.22in;left:0.38in;font-size:13.5px;}
-        .f-refund{top:3.22in;left:2.18in;font-size:13.5px;}
+        /* Taken Amt र Refund Amt */
+        .f-taken{top:3.22in;left:0.32in;}
+        .f-refund{top:3.22in;left:2.10in;}
 
-        /* १. ग्राहक प्रती (दोस्रो कपी) को मात्र डाटा हल्का बायाँ (-0.12in) सारिएको */
-        .slip:last-child .f-rcpt{left:0.74in;}
+        /* ग्राहक प्रती (दोस्रो कपी): थप बायाँ (-0.12in) */
+        .slip:last-child .f-seq{left:2.83in;}
+        .slip:last-child .f-rcpt{left:0.62in;}
         .slip:last-child .f-date,
         .slip:last-child .f-id,
-        .slip:last-child .f-name{left:0.86in;}
-        .slip:last-child .f-pct{left:0.53in;}
-        .slip:last-child .f-bill{left:1.42in;}
-        .slip:last-child .f-upto{left:3.18in;}
-        .slip:last-child .f-net{left:1.06in;}
-        .slip:last-child .f-vat{left:1.90in;}
+        .slip:last-child .f-name{left:0.80in;}
+        .slip:last-child .f-cashier,
+        .slip:last-child .f-mode,
+        .slip:last-child .f-scno{left:2.92in;}
+        .slip:last-child .f-pct{left:0.36in;}
+        .slip:last-child .f-bill{left:1.26in;}
+        .slip:last-child .f-reb{left:2.26in;}
+        .slip:last-child .f-upto{left:3.04in;}
+        .slip:last-child .f-net{left:0.84in;}
+        .slip:last-child .f-vat{left:1.70in;}
+        .slip:last-child .f-paid{left:3.00in;}
+        .slip:last-child .f-excess{left:2.32in;}
       </style></head><body>` + entries.map(e => `<div class="sheet">${slip(e)}${slip(e)}</div>`).join("") + `</body></html>`);
       w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
     }
