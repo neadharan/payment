@@ -17,7 +17,7 @@
       --muted: #5c6f87;
     }
 
-    * { box-sizing: border-box; }
+    *{ box-sizing: border-box; }
 
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -165,11 +165,24 @@
       border-radius: 9px; border: 1px solid #cbd5e1; background: #f8fafc;
     }
 
+    .date-picker-inline { display: inline-flex; align-items: center; gap: 4px; }
+    .btn-cal-mini {
+      padding: 7px 10px !important;
+      background: #0f766e !important;
+      color: #fff !important;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
     .modal-overlay {
       display: none; position: fixed; inset: 0;
       background: rgba(15, 23, 42, 0.62); z-index: 999;
       align-items: center; justify-content: center; padding: 12px;
     }
+    #nepCalendarModal { z-index: 1200; }
     .modal-box {
       background: #fff; width: 100%; max-width: 760px; border-radius: 14px; padding: 16px;
       box-shadow: 0 18px 40px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto;
@@ -195,9 +208,20 @@
       background: #eef4fc; color: #0f2b5c; font-weight: 800; border-radius: 6px; cursor: pointer;
     }
     .login-tab-btn.active { background: #0f2b5c; color: #fff; }
-    .nep-date-row { display: flex; gap: 6px; }
+    .nep-date-row { display: flex; gap: 6px; align-items: center; }
     .nep-date-row select { flex: 1; }
     .mpower-login-foot { background: #f1f5f9; padding: 8px 14px; font-size: 11px; color: #475569; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; }
+
+    .cal-controls { display: flex; gap: 8px; margin-bottom: 10px; }
+    .cal-controls select { flex: 1; padding: 7px 9px; border: 1.5px solid #94a3b8; border-radius: 6px; font-weight: 700; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-dow { text-align: center; font-size: 11.5px; font-weight: 800; color: #0f2b5c; background: #e8f0fc; padding: 6px 2px; border-radius: 5px; }
+    .cal-day-btn {
+      padding: 9px 4px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f2b5c;
+      border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer; text-align: center;
+    }
+    .cal-day-btn:hover { background: #1e4b94; color: #fff; border-color: #1e4b94; }
+    .cal-day-btn.selected { background: #0f766e; color: #fff; border-color: #0f766e; }
 
     @media (max-width: 680px) {
       .panel-row { flex-direction: column; align-items: stretch; }
@@ -256,7 +280,7 @@
     <div class="panel-row toolbar-top">
       <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
         <span id="collUserBadge" class="badge-date">User: Logged Out</span>
-        <span id="collBranchBadge" class="badge-date">Branch: Dharan DCS</span>
+        <span id="collBranchBadge" class="badge-date">Branch: -</span>
         <span id="collDateBadge" class="badge-date">Date: -</span>
         <span id="collDriveSyncBadge" class="badge-date">Data Sync: Ready</span>
       </div>
@@ -286,23 +310,30 @@
       <div style="font-weight:800; color:#0f2b5c; margin-bottom:8px;">🛡️ Admin Panel — Branch Name & Cashier Management</div>
       <div id="mgmtBranchEditRow" class="panel-row" style="margin-bottom:10px; padding-bottom:10px; border-bottom:1px dashed #cbd5e1;">
         <select id="mgmtBranchEditTarget" onchange="fillBranchEditInputs()"></select>
-        <input type="text" id="mgmtBranchCode" placeholder="Code (e.g. DHARAN)" style="width:130px;">
+        <input type="text" id="mgmtBranchCode" placeholder="Prefix (e.g. DHARAN)" style="width:130px;">
+        <input type="text" id="mgmtBranchNumCode" placeholder="Code (e.g. 212)" style="width:110px;">
         <input type="text" id="mgmtBranchName" placeholder="Branch Name (e.g. Dharan DCS)" style="width:190px;">
         <button type="button" class="btn-add-pay" onclick="saveBranchName()">💾 Save Branch</button>
+        <button type="button" class="btn-clear" onclick="deleteBranchName()">🗑️ Delete Branch</button>
       </div>
       <div class="panel-row">
-        <select id="mgmtBranchSelect" onchange="renderMgmtUsersList()"></select>
+        <select id="mgmtBranchSelect" onchange="onMgmtBranchChange()"></select>
+        <select id="mgmtUserSelect" onchange="onMgmtUserSelectChange()">
+          <option value="">-- New User (Create) --</option>
+        </select>
         <input type="hidden" id="mgmtOldUser">
-        <input type="text" id="mgmtNewUser" placeholder="User" style="width:135px;">
-        <input type="text" id="mgmtNewPwd" placeholder="Password" style="width:120px;">
+        <input type="text" id="mgmtNewUser" placeholder="Username (Edit / New)" autocomplete="off" style="width:145px;">
+        <input type="text" id="mgmtUserCode" placeholder="User Code (e.g. U01)" maxlength="3" style="width:135px;">
+        <input type="password" id="mgmtNewPwd" placeholder="Set New Password Only" autocomplete="new-password" style="width:170px;">
         <select id="mgmtNewRole">
           <option value="cashier">Cashier</option>
           <option value="branch_admin">Branch Admin</option>
         </select>
-        <button type="button" class="btn-excel" onclick="saveBranchUser()">➕ Save User</button>
-        <button type="button" onclick="loadAuthConfigFromDrive()">☁️ Reload Drive</button>
+        <button type="button" class="btn-excel" onclick="saveBranchUser()">💾 Set / Update</button>
+        <button type="button" class="btn-clear" onclick="deleteSelectedBranchUser()">🗑️ Delete User</button>
+        <button type="button" onclick="loadAuthConfigFromDrive()">☁️ Reload File</button>
       </div>
-      <div id="mgmtUsersList" style="margin-top:8px; font-size:12.5px;"></div>
+      <div id="mgmtUsersList" style="margin-top:8px; font-size:12.5px; color:#475569;"></div>
     </div>
 
     <div class="panel-row">
@@ -320,6 +351,12 @@
       <button type="button" class="btn-clear" onclick="collClearList()">✖ Clear List</button>
     </div>
 
+    <div id="csvUploadProgressWrap" style="display:none; margin-top:8px;">
+      <div style="font-size:12.5px; font-weight:700; color:#0f2b5c; margin-bottom:4px;" id="csvUploadProgressText">Upload हुँदैछ: 0%</div>
+      <div style="width:100%; background:#e2e8f0; border-radius:8px; overflow:hidden; height:14px;">
+        <div id="csvUploadProgressBar" style="width:0%; height:100%; background:linear-gradient(90deg,#0284c7,#16a34a); transition:width 0.15s;"></div>
+      </div>
+    </div>
     <div id="collAlertMsg" style="margin-top:8px; font-weight:700; color:#b91c1c; min-height:20px;"></div>
 
     <div class="mpower-title">Bill Payment Entry — List of Consumers</div>
@@ -350,13 +387,21 @@
     <div id="collReportBox" style="display:none; margin-top:16px; padding-top:14px; border-top:1.5px solid #cbd5e1;">
       <div class="panel-row" style="margin-bottom:10px;">
         <label class="lbl">From Date:</label>
-        <input type="text" id="collRepDateInput" placeholder="12-POU-2083" style="width:125px;">
+        <div class="date-picker-inline">
+          <input type="text" id="collRepFromDateInput" placeholder="12-POU-2083" style="width:118px;">
+          <button type="button" class="btn-cal-mini" onclick="openNepCalendar('report_from')" title="Nepali Calendar">📅</button>
+        </div>
+        <label class="lbl">To Date:</label>
+        <div class="date-picker-inline">
+          <input type="text" id="collRepToDateInput" placeholder="12-POU-2083" style="width:118px;">
+          <button type="button" class="btn-cal-mini" onclick="openNepCalendar('report_to')" title="Nepali Calendar">📅</button>
+        </div>
         <span id="collRepBranchWrap">
           <label class="lbl">Branch:</label>
           <select id="collRepBranchInput"></select>
         </span>
         <label class="lbl">Cashier:</label>
-        <input type="text" id="collRepCashierInput" placeholder="All / नाम" style="width:115px;">
+        <input type="text" id="collRepCashierInput" placeholder="All / नाम" style="width:110px;">
         <button type="button" onclick="collRenderReport()">🔍 Report हेर्नुहोस्</button>
         <button type="button" class="btn-clear" onclick="collRenderCancelledReport()">🚫 Cancelled Report</button>
         <button type="button" class="btn-excel" onclick="collExportReportCsv()">📥 CSV/Excel</button>
@@ -384,22 +429,37 @@
           </div>
           <label>User id: <input type="text" id="collLoginUser" placeholder="User id"></label>
           <label>Password: <input type="password" id="collLoginPass" placeholder="Password" onkeydown="if(event.key==='Enter') submitCollectionLogin()"></label>
-          <label id="loginBranchField">Branch: <select id="collLoginBranch"></select></label>
-          <label>Collection Date:
+          <label id="loginBranchField">Branch: <select id="collLoginBranch" required></select></label>
+          <label>Collection Date (DD-MM-YYYY):
             <div class="nep-date-row">
               <select id="loginNepDay" required></select>
               <select id="loginNepMonth" required></select>
               <select id="loginNepYear" required></select>
+              <button type="button" class="btn-cal-mini" onclick="openNepCalendar('login')" title="Nepali Calendar">📅</button>
             </div>
           </label>
           <div id="collLoginErr" style="color:#dc2626; font-size:12.5px; font-weight:700;"></div>
           <div style="display:flex; justify-content:flex-end; gap:8px;">
             <button type="button" onclick="document.getElementById('collLoginModal').style.display='none'" style="background:#64748b; color:#fff; padding:8px 14px; border:none; border-radius:6px; cursor:pointer; font-weight:700;">Cancel</button>
-            <button type="button" onclick="submitCollectionLogin()" style="background:#0f2b5c; color:#fff; padding:8px 20px; border:none; border-radius:6px; font-weight:700; cursor:pointer;">Go</button>
+            <button type="button" onclick="submitCollectionLogin()" style="background:#0f2b5c; color:#fff; padding:8px 20px; border:none; border-radius:6px; cursor:pointer; font-weight:700;">Go</button>
           </div>
         </div>
         <div class="mpower-login-foot"><span>All DCS Branches</span><span>Server-Verified Auth</span></div>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="nepCalendarModal" onclick="if(event.target.id==='nepCalendarModal') closeNepCalendar()">
+    <div class="modal-box" style="max-width:390px;" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 id="calModalTitle" style="margin:0; color:var(--primary); font-size:15px;">📅 Nepali Calendar (BS)</h3>
+        <button type="button" class="modal-close" onclick="closeNepCalendar()">✖</button>
+      </div>
+      <div class="cal-controls">
+        <select id="calYearSelect" onchange="renderNepCalendarGrid()"></select>
+        <select id="calMonthSelect" onchange="renderNepCalendarGrid()"></select>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
     </div>
   </div>
 
@@ -414,10 +474,10 @@
   </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbzJ2ObHmn4_zdGRU7o6XFhQvr6IPh7dQq9BuLSlYpmb350O9F3GV3trD-_woZag8HM/exec";
-  const scriptURL = "https://script.google.com/macros/s/AKfycbxiMn-2ckFqUnlbiL7vLFJgostn-A8YhHIOZWNDhbYeoOfu8-HH-j7UIB83gfj6Ri-P-A/exec";
-  const COLL_GS_URL = "https://script.google.com/macros/s/AKfycbzhmqf98skyS2tLlOwdV_Wlv7GNFjCqUYlbXEKA8HkeQtUG4gqjj8wrRgRtxERX3y_e/exec";
+  const COLL_GS_URL = "https://script.google.com/macros/s/AKfycbzisEF5YBPBDLMHDZOlsGBOKnh8dNEaAt8KbSGvqnfqmOV1-kytWtY8kyd2TgYkL6nB/exec";
   const COLLECTION_GS_URL = COLL_GS_URL;
+  const scriptURL = COLL_GS_URL;
+  const API_URL = COLL_GS_URL;
 
   const DRAFT_DB_NAME = "NEA_ConsData_DraftDB", DRAFT_STORE_NAME = "draftStore";
   const COLL_LOG_KEY = "neaCollectionCsvLogs";
@@ -429,21 +489,24 @@
   const COLL_USERS_CACHE_KEY = "neaUsersCache";
   const NEP_MONTHS = ["BAI","JST","ASR","SHR","BDR","ASJ","KRT","MRG","POU","MAG","FAL","CHT"];
   const NEP_MONTH_NUM = { BAI:"01", JST:"02", ASR:"03", SHR:"04", BDR:"05", ASJ:"06", KRT:"07", MRG:"08", POU:"09", MAG:"10", FAL:"11", CHT:"12" };
+  const NEP_DAYS_IN_MONTH = [32,32,32,32,32,32,32,32,32,32,32,32];
+  const DOW_LABELS = ["आइत","सोम","मंगल","बुध","बिही","शुक्र","शनि"];
 
   let collBranches = [
-    ["DHARAN","Dharan DCS"],["ITAHARI","Itahari DCS"],["BIRATNAGAR","Biratnagar DCS"],["DAMAK","Damak DCS"],
-    ["BIRTAMOD","Birtamod DCS"],["INARUWA","Inaruwa DCS"],["DHANKUTA","Dhankuta DCS"],["KHANDBARI","Khandbari DCS"],
-    ["BHOJPUR","Bhojpur DCS"],["TERHATHUM","Terhathum DCS"],["GAIGHAT","Gaighat DCS"],["RAJBIRAJ","Rajbiraj DCS"],
-    ["LAHAN","Lahan DCS"],["JANAKPUR","Janakpur DCS"],["MALANGWA","Malangwa DCS"],["GAUR","Gaur DCS"],
-    ["BIRGUNJ","Birgunj DCS"],["HETAUDA","Hetauda DCS"],["BHARATPUR","Bharatpur DCS"],["POKHARA","Pokhara DCS"],
-    ["BUTWAL","Butwal DCS"],["NEPALGUNJ","Nepalgunj DCS"],["SURKHET","Surkhet DCS"],["DHANGADHI","Dhangadhi DCS"]
+    ["DHARAN","Dharan DCS","212"],["ITAHARI","Itahari DCS","125"],["BIRATNAGAR","Biratnagar DCS","000"],["DAMAK","Damak DCS","000"],
+    ["BIRTAMOD","Birtamod DCS","000"],["INARUWA","Inaruwa DCS","000"],["DHANKUTA","Dhankuta DCS","000"],["KHANDBARI","Khandbari DCS","000"],
+    ["BHOJPUR","Bhojpur DCS","000"],["TERHATHUM","Terhathum DCS","000"],["GAIGHAT","Gaighat DCS","000"],["RAJBIRAJ","Rajbiraj DCS","000"],
+    ["LAHAN","Lahan DCS","000"],["JANAKPUR","Janakpur DCS","000"],["MALANGWA","Malangwa DCS","000"],["GAUR","Gaur DCS","000"],
+    ["BIRGUNJ","Birgunj DCS","000"],["HETAUDA","Hetauda DCS","000"],["BHARATPUR","Bharatpur DCS","000"],["POKHARA","Pokhara DCS","000"],
+    ["BUTWAL","Butwal DCS","000"],["NEPALGUNJ","Nepalgunj DCS","000"],["SURKHET","Surkhet DCS","000"],["DHANGADHI","Dhangadhi DCS","000"]
   ];
   let collUsersList = [];
   let sessionCreds = { user: "", pwd: "" };
   let loginMode = "user";
+  let calTarget = "login";
 
   let paymentRecords = [], paymentDates = [], latestPaymentDate = "", loadLookupMap = new Map();
-  let collActiveUser = null, collActiveRole = "cashier", collActiveBranch = "Dharan DCS", collActiveDate = "", collItems = [];
+  let collActiveUser = null, collActiveRole = "cashier", collActiveBranch = "", collActiveDate = "", collItems = [];
 
   function yieldToBrowser() { return new Promise(r => setTimeout(r, 0)); }
   function setSignalLed(state) {
@@ -451,6 +514,187 @@
     if (!led) return;
     led.classList.remove("led-red", "led-orange", "led-green");
     led.classList.add(state === "green" ? "led-green" : state === "orange" ? "led-orange" : "led-red");
+  }
+
+  function normalize3DigitCode(raw, fallback) {
+    const clean = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const base = clean || String(fallback || "000").toUpperCase().replace(/[^A-Z0-9]/g, "") || "000";
+    return base.padStart(3, "0").slice(0, 3);
+  }
+
+  function getBranchCsvPrefixKey(fileName) {
+    const base = String(fileName || "").replace(/\.csv$/i, "").trim().toUpperCase();
+    const parts = base.split("_");
+    if (parts.length >= 2 && parts[0] && parts[1]) {
+      return parts[0] + "_" + parts[1] + "_";
+    }
+    return "";
+  }
+
+  function getUniqueUserCode(branchName, username, rawCode, excludeUsername = "") {
+    const brLower = String(branchName || "").toLowerCase();
+    const uLower = String(username || "").toLowerCase();
+    const exLower = String(excludeUsername || "").toLowerCase();
+
+    const usedCodes = new Set(
+      collUsersList
+        .filter(u =>
+          u.branch.toLowerCase() === brLower &&
+          u.username.toLowerCase() !== uLower &&
+          u.username.toLowerCase() !== exLower &&
+          String(u.cashier_code || "").trim() !== ""
+        )
+        .map(u => normalize3DigitCode(u.cashier_code, "000"))
+    );
+
+    const cleaned = String(rawCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (cleaned) {
+      const code3 = normalize3DigitCode(cleaned, "000");
+      return { code: code3, isDuplicate: usedCodes.has(code3) };
+    }
+
+    for (let i = 1; i <= 999; i++) {
+      const candidate = "U" + String(i).padStart(2, "0");
+      if (!usedCodes.has(candidate)) return { code: candidate, isDuplicate: false };
+    }
+    return { code: "U99", isDuplicate: false };
+  }
+
+  function sanitizeUsersLocal(list) {
+    const seenByBranch = new Map();
+    return (Array.isArray(list) ? list : []).map(u => {
+      const brLower = String(u.branch || "").toLowerCase();
+      if (!seenByBranch.has(brLower)) seenByBranch.set(brLower, new Set());
+      const used = seenByBranch.get(brLower);
+
+      let code3 = String(u.cashier_code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      code3 = code3 ? normalize3DigitCode(code3, "000") : "";
+      if (!code3 || used.has(code3)) {
+        for (let i = 1; i <= 999; i++) {
+          const cand = "U" + String(i).padStart(2, "0");
+          if (!used.has(cand)) { code3 = cand; break; }
+        }
+      }
+      used.add(code3);
+
+      return {
+        branch: u.branch,
+        username: u.username,
+        role: u.role || "cashier",
+        cashier_code: code3
+      };
+    });
+  }
+
+  function nepDateToInt(dateStr) {
+    const p = String(dateStr || "").trim().split(/[-/.\s]+/);
+    if (p.length !== 3) return NaN;
+    const d = String(p[0]).replace(/\D/g, "").padStart(2, "0");
+    const mRaw = String(p[1]).toUpperCase();
+    const m = NEP_MONTH_NUM[mRaw] || String(mRaw).replace(/\D/g, "").padStart(2, "0");
+    const y = String(p[2]).replace(/\D/g, "").padStart(4, "0");
+    if (y.length !== 4 || m.length !== 2 || d.length !== 2) return NaN;
+    return parseInt(y + m + d, 10);
+  }
+
+  function isNepDateInRange(rowDate, fromStr, toStr) {
+    const r = nepDateToInt(rowDate);
+    if (fromStr) {
+      const f = nepDateToInt(fromStr);
+      if (!isNaN(f) && !isNaN(r) && r < f) return false;
+      if (isNaN(f) && String(rowDate || "").trim() !== fromStr) return false;
+    }
+    if (toStr) {
+      const t = nepDateToInt(toStr);
+      if (!isNaN(t) && !isNaN(r) && r > t) return false;
+      if (isNaN(t) && String(rowDate || "").trim() !== toStr) return false;
+    }
+    return true;
+  }
+
+  function initCalSelectors() {
+    const ySel = document.getElementById("calYearSelect");
+    const mSel = document.getElementById("calMonthSelect");
+    if (ySel) ySel.innerHTML = Array.from({ length: 15 }, (_, i) => { const y = 2081 + i; return `<option value="${y}">${y}</option>`; }).join("");
+    if (mSel) mSel.innerHTML = NEP_MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join("");
+  }
+
+  function openNepCalendar(target) {
+    calTarget = target || "login";
+    initCalSelectors();
+    const titleEl = document.getElementById("calModalTitle");
+    if (titleEl) {
+      titleEl.innerText = calTarget === "login" ? "📅 Login Date Calendar" : (calTarget === "report_from" ? "📅 Report From Date" : "📅 Report To Date");
+    }
+
+    let initY = 2083, initM = 8;
+    if (calTarget === "login") {
+      const yV = parseInt(document.getElementById("loginNepYear").value, 10);
+      const mV = document.getElementById("loginNepMonth").value;
+      if (!isNaN(yV)) initY = yV;
+      const mi = NEP_MONTHS.indexOf(mV);
+      if (mi >= 0) initM = mi;
+    } else {
+      const inpId = calTarget === "report_from" ? "collRepFromDateInput" : "collRepToDateInput";
+      const parts = String(document.getElementById(inpId).value || "").trim().split("-");
+      if (parts.length === 3) {
+        const mi = NEP_MONTHS.indexOf(String(parts[1]).toUpperCase());
+        const yV = parseInt(parts[2], 10);
+        if (mi >= 0) initM = mi;
+        if (!isNaN(yV)) initY = yV;
+      }
+    }
+
+    document.getElementById("calYearSelect").value = String(initY);
+    document.getElementById("calMonthSelect").value = String(initM);
+    renderNepCalendarGrid();
+    document.getElementById("nepCalendarModal").style.display = "flex";
+  }
+
+  function closeNepCalendar() {
+    document.getElementById("nepCalendarModal").style.display = "none";
+  }
+
+  function renderNepCalendarGrid() {
+    const y = parseInt(document.getElementById("calYearSelect").value, 10) || 2083;
+    const mIdx = parseInt(document.getElementById("calMonthSelect").value, 10) || 0;
+    const days = NEP_DAYS_IN_MONTH[mIdx] || 32;
+    const monCode = NEP_MONTHS[mIdx] || "POU";
+
+    let selectedDay = "";
+    if (calTarget === "login") {
+      selectedDay = document.getElementById("loginNepDay").value;
+    } else {
+      const inpId = calTarget === "report_from" ? "collRepFromDateInput" : "collRepToDateInput";
+      const parts = String(document.getElementById(inpId).value || "").trim().split("-");
+      if (parts.length === 3 && String(parts[1]).toUpperCase() === monCode && String(parts[2]) === String(y)) {
+        selectedDay = String(parts[0]).padStart(2, "0");
+      }
+    }
+
+    const dowHtml = DOW_LABELS.map(d => `<div class="cal-dow">${d}</div>`).join("");
+    const dayHtml = Array.from({ length: days }, (_, i) => {
+      const dStr = String(i + 1).padStart(2, "0");
+      const cls = (dStr === selectedDay) ? "cal-day-btn selected" : "cal-day-btn";
+      return `<button type="button" class="${cls}" onclick="selectNepCalendarDate('${dStr}','${monCode}','${y}')">${dStr}</button>`;
+    }).join("");
+
+    document.getElementById("calGrid").innerHTML = dowHtml + dayHtml;
+  }
+
+  function selectNepCalendarDate(dayStr, monCode, yearStr) {
+    const formatted = `${dayStr}-${monCode}-${yearStr}`;
+    if (calTarget === "login") {
+      document.getElementById("loginNepDay").value = dayStr;
+      document.getElementById("loginNepMonth").value = monCode;
+      document.getElementById("loginNepYear").value = String(yearStr);
+      document.getElementById("collLoginErr").innerText = "";
+    } else if (calTarget === "report_from") {
+      document.getElementById("collRepFromDateInput").value = formatted;
+    } else {
+      document.getElementById("collRepToDateInput").value = formatted;
+    }
+    closeNepCalendar();
   }
 
   function parseFineOrRebate(raw, due) {
@@ -519,26 +763,24 @@
   }
 
   async function initAndSyncData() {
-    setSignalLed("red");
-    const cached = await loadDraftFromBrowser();
-    let has = false;
-    if (cached && (cached.paymentFiles || cached.historyFiles)) {
-      await applyDriveDataToMemory(cached);
-      has = paymentRecords.length > 0;
-    }
     setSignalLed("orange");
     try {
-      const r = await fetch(scriptURL);
+      const r = await fetch(COLL_GS_URL + "?_t=" + Date.now());
       const d = await r.json();
       if (!d.error && (d.paymentFiles || d.historyFiles)) {
         await applyDriveDataToMemory(d);
         saveDraftToBrowser(d);
         setSignalLed(paymentRecords.length > 0 ? "green" : "red");
-      } else {
-        setSignalLed(has ? "green" : "red");
+        return;
       }
-    } catch (_) {
-      setSignalLed(has ? "green" : "red");
+    } catch (_) {}
+
+    const cached = await loadDraftFromBrowser();
+    if (cached && (cached.paymentFiles || cached.historyFiles)) {
+      await applyDriveDataToMemory(cached);
+      setSignalLed(paymentRecords.length > 0 ? "green" : "red");
+    } else {
+      setSignalLed("red");
     }
   }
 
@@ -579,6 +821,8 @@
     setLoginMode(modeType || "user");
     document.getElementById("collLoginUser").value = "";
     document.getElementById("collLoginPass").value = "";
+    const loginSel = document.getElementById("collLoginBranch");
+    if (loginSel) loginSel.selectedIndex = 0;
     const dayEl = document.getElementById("loginNepDay");
     const monEl = document.getElementById("loginNepMonth");
     const yrEl  = document.getElementById("loginNepYear");
@@ -613,12 +857,15 @@
       const bCache = JSON.parse(localStorage.getItem(COLL_BRANCHES_CACHE_KEY) || "[]");
       if (Array.isArray(bCache) && bCache.length) collBranches = bCache;
       const uCache = JSON.parse(localStorage.getItem(COLL_USERS_CACHE_KEY) || "[]");
-      if (Array.isArray(uCache)) collUsersList = uCache;
+      if (Array.isArray(uCache)) collUsersList = sanitizeUsersLocal(uCache);
     } catch (_) {}
     const loginSel = document.getElementById("collLoginBranch"), repSel = document.getElementById("collRepBranchInput");
     const edSel = document.getElementById("mgmtBranchEditTarget"), mgSel = document.getElementById("mgmtBranchSelect");
     const opts = collBranches.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
-    if (loginSel) loginSel.innerHTML = opts;
+    if (loginSel) {
+      loginSel.innerHTML = `<option value="" disabled selected>-- Branch छान्नुहोस् --</option>` + opts;
+      loginSel.selectedIndex = 0;
+    }
     if (repSel) repSel.innerHTML = `<option value="">All Branches</option>` + opts;
     if (edSel) edSel.innerHTML = `<option value="">-- New Branch --</option>` + opts;
     if (mgSel) mgSel.innerHTML = opts;
@@ -630,15 +877,15 @@
       const data = await res.json();
       if (data && data.status === "ok") {
         if (Array.isArray(data.branches) && data.branches.length) {
-          collBranches = data.branches.map(b => [b.code, b.branch]);
+          collBranches = data.branches.map(b => [b.code, b.branch, b.branch_code || ""]);
           localStorage.setItem(COLL_BRANCHES_CACHE_KEY, JSON.stringify(collBranches));
         }
         if (Array.isArray(data.users)) {
-          collUsersList = data.users;
+          collUsersList = sanitizeUsersLocal(data.users);
           localStorage.setItem(COLL_USERS_CACHE_KEY, JSON.stringify(collUsersList));
         }
         populateBranchDropdowns();
-        if (canManagePanel()) renderMgmtUsersList();
+        if (canManagePanel()) onMgmtBranchChange();
       }
     } catch (_) {}
   }
@@ -646,29 +893,107 @@
   function fillBranchEditInputs() {
     const val = document.getElementById("mgmtBranchEditTarget").value;
     const found = collBranches.find(([, n]) => n === val);
-    document.getElementById("mgmtBranchCode").value = found ? found[0] : "";
-    document.getElementById("mgmtBranchName").value = found ? found[1] : "";
+    document.getElementById("mgmtBranchCode").value = found ? (found[0] || "") : "";
+    document.getElementById("mgmtBranchNumCode").value = found ? (found[2] || "") : "";
+    document.getElementById("mgmtBranchName").value = found ? (found[1] || "") : "";
   }
 
   async function saveBranchName() {
     if (collActiveRole !== "admin") { alert("Super Admin मात्र Branch नाम बदल्न सक्छ।"); return; }
     const oldBranch = document.getElementById("mgmtBranchEditTarget").value;
     const code = document.getElementById("mgmtBranchCode").value.trim().toUpperCase();
+    const branch_code = normalize3DigitCode(document.getElementById("mgmtBranchNumCode").value.trim(), "000");
     const branch = document.getElementById("mgmtBranchName").value.trim();
     if (!code || !branch) { alert("Code र Branch Name भर्नुहोस्।"); return; }
     const res = await fetch(COLL_GS_URL, {
       method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ source: "admin_branches", action: "upsert_branch", adminUser: sessionCreds.user, adminPwd: sessionCreds.pwd, oldBranch, code, branch })
+      body: JSON.stringify({ source: "admin_branches", action: "upsert_branch", adminUser: sessionCreds.user, adminPwd: sessionCreds.pwd, oldBranch, code, branch_code, branch })
     });
     const data = await res.json();
     if (data.status !== "ok") { alert(data.message || "Error"); return; }
-    collBranches = data.branches.map(b => [b.code, b.branch]);
-    collUsersList = data.users || collUsersList;
+    collBranches = (data.branches || []).map(b => [b.code, b.branch, b.branch_code || ""]);
+    collUsersList = sanitizeUsersLocal(data.users || collUsersList);
     localStorage.setItem(COLL_BRANCHES_CACHE_KEY, JSON.stringify(collBranches));
     localStorage.setItem(COLL_USERS_CACHE_KEY, JSON.stringify(collUsersList));
     populateBranchDropdowns();
-    renderMgmtUsersList();
+    onMgmtBranchChange();
     alert("✅ Branch सेभ भयो।");
+  }
+
+  async function deleteBranchName() {
+    if (collActiveRole !== "admin") { alert("Super Admin मात्र Branch delete गर्न सक्छ।"); return; }
+    const targetBranch = document.getElementById("mgmtBranchEditTarget").value;
+    const code = document.getElementById("mgmtBranchCode").value.trim().toUpperCase();
+    if (!targetBranch && !code) { alert("Delete गर्न Branch छान्नुहोस्।"); return; }
+    if (!confirm(`"${targetBranch || code}" Branch र यसका सबै Cashiers स्थायी रूपमा delete गर्ने हो?`)) return;
+    const res = await fetch(COLL_GS_URL, {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ source: "admin_branches", action: "delete_branch", adminUser: sessionCreds.user, adminPwd: sessionCreds.pwd, branch: targetBranch, code })
+    });
+    const data = await res.json();
+    if (data.status !== "ok") { alert(data.message || "Error"); return; }
+    collBranches = (data.branches || []).map(b => [b.code, b.branch, b.branch_code || ""]);
+    collUsersList = sanitizeUsersLocal(data.users || []);
+    localStorage.setItem(COLL_BRANCHES_CACHE_KEY, JSON.stringify(collBranches));
+    localStorage.setItem(COLL_USERS_CACHE_KEY, JSON.stringify(collUsersList));
+    populateBranchDropdowns();
+    document.getElementById("mgmtBranchCode").value = "";
+    document.getElementById("mgmtBranchNumCode").value = "";
+    document.getElementById("mgmtBranchName").value = "";
+    onMgmtBranchChange();
+    alert("✅ Branch र सम्बन्धित Users delete भयो।");
+  }
+
+  function resetUserFormFields() {
+    document.getElementById("mgmtOldUser").value = "";
+    document.getElementById("mgmtNewUser").value = "";
+    const codeEl = document.getElementById("mgmtUserCode");
+    if (codeEl) codeEl.value = "";
+    const pwdEl = document.getElementById("mgmtNewPwd");
+    pwdEl.type = "password";
+    pwdEl.value = "";
+    document.getElementById("mgmtNewRole").value = "cashier";
+  }
+
+  function onMgmtBranchChange() {
+    const selBranch = document.getElementById("mgmtBranchSelect");
+    const selUser = document.getElementById("mgmtUserSelect");
+    if (!selBranch || !selUser) return;
+
+    if (collActiveRole !== "admin") {
+      selBranch.value = collActiveBranch;
+      selBranch.disabled = true;
+    } else {
+      selBranch.disabled = false;
+    }
+
+    const br = selBranch.value;
+    const branchUsers = collUsersList.filter(x => x.branch.toLowerCase() === String(br || "").toLowerCase());
+
+    selUser.innerHTML = `<option value="">-- New User (Create) --</option>` +
+      branchUsers.map(u => `<option value="${u.username}">${u.username}${u.cashier_code ? " (" + u.cashier_code + ")" : ""}</option>`).join("");
+
+    resetUserFormFields();
+    renderMgmtUsersList();
+  }
+
+  function onMgmtUserSelectChange() {
+    const selBranch = document.getElementById("mgmtBranchSelect").value;
+    const selectedUsername = document.getElementById("mgmtUserSelect").value.trim().toLowerCase();
+    if (!selectedUsername) { resetUserFormFields(); return; }
+    const found = collUsersList.find(x =>
+      x.branch.toLowerCase() === String(selBranch || "").toLowerCase() &&
+      x.username.toLowerCase() === selectedUsername
+    );
+    if (!found) { resetUserFormFields(); return; }
+    document.getElementById("mgmtOldUser").value = found.username;
+    document.getElementById("mgmtNewUser").value = found.username;
+    const codeEl = document.getElementById("mgmtUserCode");
+    if (codeEl) codeEl.value = found.cashier_code || "";
+    const pwdEl = document.getElementById("mgmtNewPwd");
+    pwdEl.type = "password";
+    pwdEl.value = "";
+    document.getElementById("mgmtNewRole").value = found.role || "cashier";
   }
 
   async function saveBranchUser() {
@@ -676,55 +1001,68 @@
     const branch = (collActiveRole === "admin") ? document.getElementById("mgmtBranchSelect").value : collActiveBranch;
     const oldUsername = document.getElementById("mgmtOldUser").value.trim().toLowerCase();
     const username = document.getElementById("mgmtNewUser").value.trim().toLowerCase();
+    const rawUserCode = document.getElementById("mgmtUserCode").value.trim();
     const password = document.getElementById("mgmtNewPwd").value.trim();
     const role = document.getElementById("mgmtNewRole").value;
-    if (!branch || !username || !password) { alert("User र Password भर्नुहोस्।"); return; }
+    if (!branch || !username || !password) { alert("Username र नयाँ Password भर्नुहोस्।"); return; }
+
+    const codeCheck = getUniqueUserCode(branch, username, rawUserCode, oldUsername);
+    if (codeCheck.isDuplicate) {
+      alert(`"${codeCheck.code}" User Code यो शाखामा पहिले नै प्रयोग भइसकेको छ। फरक Code राख्नुहोस्।`);
+      return;
+    }
+    const cashier_code = codeCheck.code;
+
     const res = await fetch(COLL_GS_URL, {
       method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ source: "branch_users", action: "upsert_user", adminUser: sessionCreds.user, adminPwd: sessionCreds.pwd, branch, oldUsername, username, password, role })
+      body: JSON.stringify({ source: "branch_users", action: "upsert_user", adminUser: sessionCreds.user, adminPwd: sessionCreds.pwd, branch, oldUsername, username, cashier_code, password, role })
     });
     const data = await res.json();
     if (data.status !== "ok") { alert(data.message || "Error"); return; }
-    collUsersList = data.users || [];
+
+    const updated = sanitizeUsersLocal(data.users || []);
+    if (collActiveRole === "admin") {
+      collUsersList = updated;
+    } else {
+      collUsersList = collUsersList.filter(x => x.branch.toLowerCase() !== branch.toLowerCase()).concat(updated);
+    }
     localStorage.setItem(COLL_USERS_CACHE_KEY, JSON.stringify(collUsersList));
-    document.getElementById("mgmtOldUser").value = "";
-    document.getElementById("mgmtNewUser").value = "";
-    document.getElementById("mgmtNewPwd").value = "";
-    renderMgmtUsersList();
-    alert("✅ User सेभ भयो।");
+    onMgmtBranchChange();
+    alert(oldUsername ? "✅ नयाँ Password/Code सेट भयो।" : "✅ नयाँ User बन्यो।");
   }
 
-  function editBranchUserRow(br, u, p, r) {
-    document.getElementById("mgmtBranchSelect").value = br;
-    document.getElementById("mgmtOldUser").value = u;
-    document.getElementById("mgmtNewUser").value = u;
-    document.getElementById("mgmtNewPwd").value = p;
-    document.getElementById("mgmtNewRole").value = r || "cashier";
-  }
-
-  async function deleteBranchUserRow(br, u) {
+  async function deleteSelectedBranchUser() {
     if (!canManagePanel()) { alert("अनुमति छैन।"); return; }
+    const branch = (collActiveRole === "admin") ? document.getElementById("mgmtBranchSelect").value : collActiveBranch;
+    const targetUser = (document.getElementById("mgmtOldUser").value || document.getElementById("mgmtUserSelect").value || "").trim().toLowerCase();
+    if (!branch || !targetUser) { alert("Delete गर्न User छान्नुहोस्।"); return; }
+    if (!confirm(`"${targetUser}" user delete गर्ने हो?`)) return;
+
     const res = await fetch(COLL_GS_URL, {
       method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ source: "branch_users", action: "delete_user", adminUser: sessionCreds.user, adminPwd: sessionCreds.pwd, branch: br, username: u })
+      body: JSON.stringify({ source: "branch_users", action: "delete_user", adminUser: sessionCreds.user, adminPwd: sessionCreds.pwd, branch, username: targetUser })
     });
     const data = await res.json();
     if (data.status !== "ok") { alert(data.message || "Error"); return; }
-    collUsersList = data.users || [];
+
+    const updated = sanitizeUsersLocal(data.users || []);
+    if (collActiveRole === "admin") {
+      collUsersList = updated;
+    } else {
+      collUsersList = collUsersList.filter(x => x.branch.toLowerCase() !== branch.toLowerCase()).concat(updated);
+    }
     localStorage.setItem(COLL_USERS_CACHE_KEY, JSON.stringify(collUsersList));
-    renderMgmtUsersList();
+    onMgmtBranchChange();
+    alert("✅ User delete भयो।");
   }
 
   function renderMgmtUsersList() {
     const sel = document.getElementById("mgmtBranchSelect");
     if (collActiveRole !== "admin") { sel.value = collActiveBranch; sel.disabled = true; } else sel.disabled = false;
-    const br = sel.value, rows = collUsersList.filter(x => x.branch === br);
-    document.getElementById("mgmtUsersList").innerHTML = rows.map(r =>
-      `<span class="badge-date" style="display:inline-flex;align-items:center;gap:6px;margin:3px;">${r.username} / ${r.password} (${r.role || "cashier"})
-        <button type="button" onclick="editBranchUserRow('${r.branch}','${r.username}','${r.password}','${r.role || "cashier"}')" style="padding:1px 5px;font-size:10px;background:#0e7490;">✏️</button>
-        <button type="button" onclick="deleteBranchUserRow('${r.branch}','${r.username}')" style="padding:1px 5px;font-size:10px;background:#dc2626;">✖</button>
-      </span>`
-    ).join("");
+    const br = sel.value;
+    const count = collUsersList.filter(x => x.branch.toLowerCase() === String(br || "").toLowerCase()).length;
+    document.getElementById("mgmtUsersList").innerHTML =
+      `। <b>${br}</b> मा <b>${count}</b> users छन् — dropdown बाट user छानी फरक User Code वा नयाँ password मात्र सेट गर्नुहोस्।`;
   }
 
   function toggleManageUsersBox() {
@@ -732,7 +1070,7 @@
     box.style.display = box.style.display === "none" ? "block" : "none";
     if (box.style.display === "block") {
       document.getElementById("mgmtBranchSelect").value = collActiveBranch;
-      renderMgmtUsersList();
+      onMgmtBranchChange();
     }
   }
 
@@ -760,14 +1098,19 @@
   async function submitCollectionLogin() {
     const u = document.getElementById("collLoginUser").value.trim();
     const p = document.getElementById("collLoginPass").value;
-    const br = document.getElementById("collLoginBranch").value;
+    const br = document.getElementById("collLoginBranch").value.trim();
     const d = String(document.getElementById("loginNepDay").value || "").trim().padStart(2, "0");
     const m = String(document.getElementById("loginNepMonth").value || "").trim().toUpperCase();
     const y = String(document.getElementById("loginNepYear").value || "").trim();
     const pickedDate = `${d}-${m}-${y}`;
 
+    if (loginMode === "user" && !br) {
+      document.getElementById("collLoginErr").innerText = "कृपया Branch छान्नुहोस्!";
+      return;
+    }
+
     if (!d || !m || !y || !/^\d{2}-[A-Z]{3}-\d{4}$/.test(pickedDate)) {
-      document.getElementById("collLoginErr").innerText = "कृपया Collection Date अनिवार्य छान्नुहोस्!";
+      document.getElementById("collLoginErr").innerText = "कृपया Collection/Login Date (DD-MM-YYYY) अनिवार्य छान्नुहोस्!";
       return;
     }
 
@@ -783,16 +1126,16 @@
 
     collActiveRole = data.role || "cashier";
     collActiveUser = String(data.username || u).toUpperCase();
-    collActiveBranch = (collActiveRole === "admin") ? br : (data.branch || br);
+    collActiveBranch = (collActiveRole === "admin") ? (br || (collBranches[0] ? collBranches[0][1] : "Dharan DCS")) : (data.branch || br);
     collActiveDate = pickedDate;
     sessionCreds = { user: u, pwd: p };
 
-    if (Array.isArray(data.branches)) {
-      collBranches = data.branches.map(b => [b.code, b.branch]);
+    if (Array.isArray(data.branches) && data.branches.length) {
+      collBranches = data.branches.map(b => [b.code, b.branch, b.branch_code || ""]);
       localStorage.setItem(COLL_BRANCHES_CACHE_KEY, JSON.stringify(collBranches));
     }
     if (Array.isArray(data.users)) {
-      collUsersList = data.users;
+      collUsersList = sanitizeUsersLocal(data.users);
       localStorage.setItem(COLL_USERS_CACHE_KEY, JSON.stringify(collUsersList));
     }
     populateBranchDropdowns();
@@ -804,7 +1147,8 @@
     document.getElementById("collUserBadge").innerText = `${collActiveRole.toUpperCase()}: ` + collActiveUser;
     document.getElementById("collBranchBadge").innerText = "Branch: " + collActiveBranch;
     document.getElementById("collDateBadge").innerText = "Date: " + collActiveDate;
-    document.getElementById("collRepDateInput").value = collActiveDate;
+    document.getElementById("collRepFromDateInput").value = collActiveDate;
+    document.getElementById("collRepToDateInput").value = collActiveDate;
     document.getElementById("collAlertMsg").innerText = "";
 
     applyBranchReportAccess();
@@ -813,7 +1157,7 @@
   }
 
   function logoutCollectionCashier() {
-    collActiveUser = null; collActiveRole = "cashier"; collActiveDate = "";
+    collActiveUser = null; collActiveRole = "cashier"; collActiveBranch = ""; collActiveDate = "";
     sessionCreds = { user: "", pwd: "" };
     document.getElementById("collectionPanel").style.display = "none";
     document.getElementById("collReportBox").style.display = "none";
@@ -849,71 +1193,189 @@
   }
 
   function findGroupedPaymentConsumers(idV, scnoV, dt) {
-    const t = dt || latestPaymentDate, map = new Map();
-    paymentRecords.forEach(item => {
-      if (t && item.fileDate !== t) return;
-      if (!isFileForBranch(item.fileName, collActiveBranch)) return;
-      const r = item.cols, s = (r[0] || "").trim(), id = (r[1] || "").trim(), nm = (r[2] || "").trim(), m = (r[5] || "").trim();
-      if (!((idV && id === idV) || (scnoV && s.toLowerCase() === scnoV))) return;
-      const due = parseFloat((r[8] || "0").replace(/,/g, "")) || 0;
-      const adj = parseFineOrRebate(r[10], due);
-      const low = m.toLowerCase();
-      const isVatRow = low === "vat" || low.startsWith("vat ");
-      const isCbRow  = low.includes("cash back") || low.includes("cashback");
-      const other    = (!isVatRow && !isCbRow) ? (parseFloat((r[9] || "0").replace(/,/g, "")) || 0) : 0;
-      const vat      = isVatRow ? due : (parseFloat((r[11] || "0").replace(/,/g, "")) || 0);
-      const cb       = isCbRow ? Math.abs(due) : (parseFloat((r[12] || "0").replace(/,/g, "")) || 0);
-      const rowSub   = isVatRow ? vat : (isCbRow ? -cb : (due + adj.amount + other));
-      const k = item.fileDate + "|" + s.toLowerCase() + "|" + id;
-      if (!map.has(k)) {
-        map.set(k, {
-          key: k, fileDate: item.fileDate, scno: s, id, name: nm,
-          load: loadLookupMap.get("SCNO:" + s.toLowerCase()) || "-",
-          months: [], rows: [], dueAmt: 0, rebateAmt: 0, penaltyAmt: 0, adjAmt: 0,
-          otherAmt: 0, vatAmt: 0, cashBackAmt: 0, pctLabel: adj.label, total: 0
-        });
-      }
-      const e = map.get(k);
-      if (m && !e.months.includes(m)) e.months.push(m);
-      e.rows.push({ label: m || "-", dueAmt: due, adjAmt: adj.amount, pctLabel: adj.label, isRebate: adj.isRebate, subTotal: rowSub });
-      if (!isVatRow && !isCbRow) {
-        e.dueAmt += due;
-        if (adj.amount < 0) e.rebateAmt += Math.abs(adj.amount);
-        if (adj.amount > 0) e.penaltyAmt += adj.amount;
-        e.adjAmt += adj.amount;
-        e.otherAmt += other;
-      }
-      if (isVatRow) e.vatAmt += vat;
-      if (isCbRow)  e.cashBackAmt += cb;
-      e.total = e.dueAmt + e.adjAmt + e.otherAmt + e.vatAmt - e.cashBackAmt;
-    });
-    return [...map.values()].map(e => ({ ...e, singleMonth: e.months[0] || "-", allRows: e.rows }));
+    const idNorm = String(idV || "").trim().toLowerCase();
+    const scNorm = String(scnoV || "").trim().toLowerCase();
+
+    function collectRows(strictBranchOnly, includeDate) {
+      const t = includeDate ? (dt || latestPaymentDate) : "";
+      const map = new Map();
+
+      paymentRecords.forEach(item => {
+        if (includeDate && t && item.fileDate !== t) return;
+        if (strictBranchOnly && !isFileForBranch(item.fileName, collActiveBranch)) return;
+        const r = item.cols || [];
+        const s = String(r[0] || "").trim();
+        const id = String(r[1] || "").trim();
+        const nm = String(r[2] || "").trim();
+        const m = String(r[5] || "").trim();
+
+        const idMatch = idNorm && id.toLowerCase() === idNorm;
+        const scMatch = scNorm && s.toLowerCase() === scNorm;
+        if (!idMatch && !scMatch) return;
+
+        const due = parseFloat(String(r[8] || "0").replace(/,/g, "")) || 0;
+        const adj = parseFineOrRebate(r[10], due);
+        const low = m.toLowerCase();
+        const isVatRow = low === "vat" || low.startsWith("vat ");
+        const isCbRow  = low.includes("cash back") || low.includes("cashback");
+        const other    = (!isVatRow && !isCbRow) ? (parseFloat(String(r[9] || "0").replace(/,/g, "")) || 0) : 0;
+        const vat      = isVatRow ? due : (parseFloat(String(r[11] || "0").replace(/,/g, "")) || 0);
+        const cb       = isCbRow ? Math.abs(due) : (parseFloat(String(r[12] || "0").replace(/,/g, "")) || 0);
+        const rowSub   = isVatRow ? vat : (isCbRow ? -cb : (due + adj.amount + other));
+        const k = (item.fileDate || "") + "|" + s.toLowerCase() + "|" + id.toLowerCase();
+
+        if (!map.has(k)) {
+          map.set(k, {
+            key: k, fileName: item.fileName || "", fileDate: item.fileDate || "", scno: s, id, name: nm,
+            load: loadLookupMap.get("SCNO:" + s.toLowerCase()) || "-",
+            months: [], rows: [], dueAmt: 0, rebateAmt: 0, penaltyAmt: 0, adjAmt: 0,
+            otherAmt: 0, vatAmt: 0, cashBackAmt: 0, pctLabel: adj.label, total: 0
+          });
+        }
+        const e = map.get(k);
+        if (m && !e.months.includes(m)) e.months.push(m);
+        e.rows.push({ label: m || "-", dueAmt: due, adjAmt: adj.amount, pctLabel: adj.label, isRebate: adj.isRebate, subTotal: rowSub });
+        if (!isVatRow && !isCbRow) {
+          e.dueAmt += due;
+          if (adj.amount < 0) e.rebateAmt += Math.abs(adj.amount);
+          if (adj.amount > 0) e.penaltyAmt += adj.amount;
+          e.adjAmt += adj.amount;
+          e.otherAmt += other;
+        }
+        if (isVatRow) e.vatAmt += vat;
+        if (isCbRow)  e.cashBackAmt += cb;
+        e.total = e.dueAmt + e.adjAmt + e.otherAmt + e.vatAmt - e.cashBackAmt;
+      });
+
+      return [...map.values()].map(e => ({ ...e, singleMonth: e.months[0] || "-", allRows: e.rows }));
+    }
+
+    const strictWithDate = collectRows(true, true);
+    if (strictWithDate.length) return strictWithDate;
+    return collectRows(true, false);
   }
 
   async function handleBranchCsvUpload(ev) {
     const file = ev.target.files && ev.target.files[0]; ev.target.value = "";
     if (!file) return;
     if (!collActiveUser || !collActiveDate) { openLoginModal("user"); return; }
-    const rawName = String(file.name || "").trim();
-    const validFormat = /^[A-Z]+_[A-Za-z0-9]+_\d{8}\.csv$/i.test(rawName);
-    const activeCode = getBranchCodeFromName(collActiveBranch);
-    const filePrefix = rawName.split("_")[0].toUpperCase();
-    if (!validFormat || (collActiveRole !== "admin" && filePrefix !== activeCode)) {
-      alert(`गलत फाइल नाम! सही ढाँचा: ${activeCode}_212_26122026.csv हुनुपर्छ।`);
+
+    const MAX_SIZE_BYTES = 1024 * 1024 * 1024; // 1 GB
+    if (file.size > MAX_SIZE_BYTES) {
+      alert("फाईलकाे साईज बढि भएकाेले File upload गर्न सकिएन Admin सँग Contact गर्नुहोस् 1 GB सम्काे File upload गर्न User लाई अनुमति दिईएकाे छ।");
       return;
     }
-    const csvText = await file.text();
-    const parsed = await parseCsvWithHeaderAsync(csvText);
+
+    const rawName = String(file.name || "").trim();
+    const validFormat = /^[A-Z]+_[A-Za-z0-9]+_\d{8}\.csv$/i.test(rawName);
+    const activeRow = collBranches.find(([, n]) => n.toLowerCase() === collActiveBranch.toLowerCase());
+    const activeCode = activeRow ? activeRow[0] : getBranchCodeFromName(collActiveBranch);
+    const activeNumCode = activeRow ? String(activeRow[2] || "").trim() : "";
+    const parts = rawName.replace(/\.csv$/i, "").split("_");
+    const filePrefix = (parts[0] || "").toUpperCase();
+    const fileNumCode = (parts[1] || "").trim();
+    const codeMatches = !activeNumCode || fileNumCode === activeNumCode;
+
+    if (!validFormat || (collActiveRole !== "admin" && (filePrefix !== activeCode || !codeMatches))) {
+      alert(`गलत फाइल नाम! तपाईंको Branch (${collActiveBranch}) को सही ढाँचा: ${activeCode}_${activeNumCode || "212"}_26122026.csv हुनुपर्छ।`);
+      return;
+    }
+
+    const pWrap = document.getElementById("csvUploadProgressWrap");
+    const pBar  = document.getElementById("csvUploadProgressBar");
+    const pText = document.getElementById("csvUploadProgressText");
+    const alertEl = document.getElementById("collAlertMsg");
+    const setProgress = (pct, label) => {
+      const safe = Math.max(0, Math.min(100, Math.round(pct)));
+      if (pWrap) pWrap.style.display = "block";
+      if (pBar)  pBar.style.width = safe + "%";
+      if (pText) pText.innerText = `${label} (${safe}%)`;
+    };
+
     const fileDate = rawName.replace(/\.csv$/i, "");
-    parsed.rows.forEach(cols => paymentRecords.push({ cols, fileName: rawName, fileDate }));
+    const branchPrefixKey = getBranchCsvPrefixKey(rawName);
+    const CHUNK_SIZE = 2 * 1024 * 1024;
+    let offset = 0, leftover = "", isHeader = true, rowCount = 0;
+
+    if (branchPrefixKey) {
+      paymentRecords = paymentRecords.filter(rec =>
+        String(rec.fileName || "").toUpperCase().indexOf(branchPrefixKey) !== 0
+      );
+      paymentDates = paymentDates.filter(dt =>
+        String(dt || "").toUpperCase().indexOf(branchPrefixKey) !== 0
+      );
+    }
+
+    setProgress(0, "📤 CSV पढिँदैछ...");
+    const keepInMemory = file.size <= 120 * 1024 * 1024;
+
+    while (offset < file.size) {
+      const chunkText = await file.slice(offset, offset + CHUNK_SIZE).text();
+      if (keepInMemory) {
+        const lines = (leftover + chunkText).split(/\r?\n/);
+        leftover = lines.pop() || "";
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line) continue;
+          if (isHeader) { isHeader = false; continue; }
+          paymentRecords.push({ cols: parseCsvLineSafe(line), fileName: rawName, fileDate });
+          rowCount++;
+        }
+      }
+      offset += CHUNK_SIZE;
+      setProgress((Math.min(offset, file.size) / file.size) * 85, `📤 पढिँदैछ (${rowCount.toLocaleString()} rows)...`);
+      await yieldToBrowser();
+    }
+
+    if (keepInMemory && leftover.trim() && !isHeader) {
+      paymentRecords.push({ cols: parseCsvLineSafe(leftover.trim()), fileName: rawName, fileDate });
+      rowCount++;
+    }
+
     if (!paymentDates.includes(fileDate)) paymentDates.push(fileDate);
     latestPaymentDate = fileDate;
-    const q = collGetDriveQueue();
-    q.push({ action: "upsert", source: "branch_csv_upload", folderName: "ConsData", fileName: rawName, branch: collActiveBranch, uploaded_by: collActiveUser, csv_content: csvText });
-    collSaveDriveQueue(q);
-    await syncCollectionQueueToDrive();
-    document.getElementById("collAlertMsg").style.color = "#15803d";
-    document.getElementById("collAlertMsg").innerText = `✅ ${rawName} सफलतापूर्वक upload भएको छ (${parsed.rows.length} rows)।`;
+
+    let driveStatusMsg = "";
+    if (file.size <= 40 * 1024 * 1024) {
+      setProgress(92, "☁️ तपाईकाे File Upload हुदैछ...");
+      try {
+        const fullCsv = await file.text();
+        const resp = await fetch(COLL_GS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "upsert",
+            source: "branch_csv_upload",
+            fileName: rawName,
+            branch: collActiveBranch,
+            uploaded_by: collActiveUser,
+            csv_content: fullCsv
+          })
+        });
+        const respText = await resp.text();
+        console.log("GAS Upload Response:", resp.status, respText);
+        let parsedResp = null;
+        try { parsedResp = JSON.parse(respText); } catch (_) {}
+        if (!resp.ok || (parsedResp && parsedResp.status === "error")) {
+          driveStatusMsg = `⚠️ File upload असफल (${resp.status}): ${(parsedResp && parsedResp.message) || respText.slice(0, 120)}`;
+          alertEl.style.color = "#b91c1c";
+        } else {
+          driveStatusMsg = `✅ ${rawName} (${rowCount.toLocaleString()} rows) File Upload भयो।`;
+          alertEl.style.color = "#15803d";
+        }
+      } catch (err) {
+        console.error("GAS Upload Error:", err);
+        driveStatusMsg = `⚠️ File Upload मा नेटवर्क/फईल साईजकाे कारणा error आयो (Admin Console हेर्नुहोस्)।`;
+        alertEl.style.color = "#b91c1c";
+      }
+    } else {
+      driveStatusMsg = `⚠️ ${rawName} (${(file.size / (1024 * 1024)).toFixed(1)} MB) File Upload हुन सकेन।`;
+      alertEl.style.color = "#b45309";
+    }
+
+    setProgress(100, `✅ ${rawName} लोड भयो`);
+    alertEl.innerText = driveStatusMsg;
+    setTimeout(() => { if (pWrap) pWrap.style.display = "none"; }, 4000);
   }
 
   function getPaidBillKeys() { try { return new Set(JSON.parse(localStorage.getItem(COLL_PAID_KEY) || "[]")); } catch (_) { return new Set(); } }
@@ -929,13 +1391,20 @@
     const found = findGroupedPaymentConsumers(id, sc, "");
     if (!found.length) { alert("तपाईंको Branch मा Payment विवरण भेटिएन।"); return; }
 
+    const brLower = String(collActiveBranch || "").trim().toLowerCase();
     const paidKeys = getPaidBillKeys();
     const activeLogs = collGetLogs();
+
     const validPaidKeys = new Set(
       [...paidKeys].filter(k => {
         const parts = k.split("|");
-        const kDate = parts[0] || "", kSc = parts[1] || "", kId = parts[2] || "";
+        if (parts.length < 4) return false;
+        const kBr = (parts[0] || "").toLowerCase();
+        const kDate = parts[1] || "";
+        const kSc = (parts[2] || "").toLowerCase();
+        const kId = parts[3] || "";
         return activeLogs.some(r =>
+          String(r.branch || "").trim().toLowerCase() === kBr &&
           String(r.nep_date || "").trim() === kDate &&
           String(r.scno || "").trim().toLowerCase() === kSc &&
           String(r.id || "").trim() === kId
@@ -945,7 +1414,7 @@
     savePaidBillKeys(validPaidKeys);
 
     const alreadyPaid = found.filter(item =>
-      validPaidKeys.has(`${collActiveDate}|${item.scno.toLowerCase()}|${item.id}`)
+      validPaidKeys.has(`${brLower}|${collActiveDate}|${item.scno.toLowerCase()}|${item.id}`)
     );
     if (alreadyPaid.length > 0 && alreadyPaid.length === found.length) {
       alertEl.innerText = "⚠️ यो ग्राहकको बिल काटिसकिएको छ, फेरि काट्न मिल्दैन।";
@@ -954,9 +1423,9 @@
     }
 
     found.forEach(item => {
-      const pKey = `${collActiveDate}|${item.scno.toLowerCase()}|${item.id}`;
+      const pKey = `${brLower}|${collActiveDate}|${item.scno.toLowerCase()}|${item.id}`;
       if (validPaidKeys.has(pKey)) return;
-      if (!collItems.some(x => x.key === item.key)) {
+      if (!collItems.some(x => x.key === item.key && String(x.fileName || "") === String(item.fileName || ""))) {
         collItems.push(Object.assign({}, item, { csvBaseTotal: item.total, payAmt: item.total }));
       }
     });
@@ -1023,15 +1492,33 @@
     else { diffRow.style.display = "flex"; lbl.innerHTML = `<span class="pct-fine">${refund.toFixed(2)}</span>`; }
   }
 
-  function next16DigitReceiptNo(dateStr) {
+  function next16DigitReceiptNo(dateStr, branchName, cashierName) {
     const p = String(dateStr || "12-POU-2083").trim().split(/[-/.\s]+/);
     const day = String(p[0] || "12").replace(/\D/g, "").padStart(2, "0").slice(-2);
     const monRaw = String(p[1] || "POU").toUpperCase();
     const month = NEP_MONTH_NUM[monRaw] || monRaw.replace(/\D/g, "").padStart(2, "0").slice(-2) || "09";
     const year = String(p[2] || "2083").replace(/\D/g, "").padStart(4, "0").slice(-4);
-    const prefix = `1061${year}${day}${month}`, seqKey = `${COLL_SEQ_KEY}_${prefix}`;
+    const dmy = `${day}${month}${year}`;
+
+    const brName = String(branchName || collActiveBranch || "").trim();
+    const activeRow = collBranches.find(([, n]) => n.toLowerCase() === brName.toLowerCase());
+    const br3 = normalize3DigitCode(activeRow ? activeRow[2] : "", "000");
+
+    const uClean = String(cashierName || collActiveUser || "").trim().toLowerCase();
+    const userRow = collUsersList.find(u =>
+      u.branch.toLowerCase() === brName.toLowerCase() &&
+      u.username.toLowerCase() === uClean
+    );
+    const usr3 = (userRow && String(userRow.cashier_code || "").trim())
+      ? normalize3DigitCode(userRow.cashier_code, "U01")
+      : getUniqueUserCode(brName, uClean, "").code;
+
+    const prefix = `${br3}${usr3}${dmy}`;
+    const seqKey = `neaRcptSeq_dmy_${br3}_${usr3}_${uClean}_${dmy}`;
+
     let seq = 0; try { seq = parseInt(localStorage.getItem(seqKey) || "0", 10) || 0; } catch (_) {}
     seq += 1; try { localStorage.setItem(seqKey, String(seq)); } catch (_) {}
+
     return prefix + String(seq).padStart(5, "0");
   }
 
@@ -1089,7 +1576,7 @@
     </div>`;
     const w = window.open("", "_blank");
     if (w) {
-      w.document.write(`<html><head><meta charset="UTF-8"><style>
+      const receiptCss = `
         @page{size:8.50in 4.00in;margin:0.00in;}
         body{font-family:'Courier New',monospace;margin:0;color:#000;font-size:13px;font-weight:900;}
         .sheet{position:relative;width:8.50in;height:4.00in;page-break-after:always;}
@@ -1097,54 +1584,43 @@
         .slip{position:relative;width:4.25in;height:4.00in;float:left;}
         .slip>div{position:absolute;white-space:nowrap;font-size:13px;font-weight:900;}
 
-        /* Seq (rcpt count of) */
         .f-seq{top:0.62in;left:2.75in;font-size:10px;}
 
-        /* कार्यालय प्रतीको Rcpt, Date, ID, Name */
         .f-rcpt{top:0.92in;left:0.86in;}
         .f-date{top:1.03in;left:0.86in;}
         .f-id{top:1.14in;left:0.86in;}
         .f-name{top:1.25in;left:0.86in;}
 
-        /* दायाँ कलम (Cashier, Mode, SCNO) - कार्यालय प्रतीमा हल्का <Left सारिएको (3.04in -> 2.92in) */
         .f-cashier{top:0.92in;left:2.92in;}
         .f-mode{top:1.03in;left:2.92in;}
         .f-scno{top:1.14in;left:2.87in;}
 
-        /* +25% / Bill Amt / Reb/Pen / Upto */
         .f-pct{top:1.66in;left:0.62in;font-size:13px;}
         .f-bill{top:1.66in;left:1.38in;text-align:right;font-size:13px;}
         .f-reb{top:1.66in;left:2.20in;text-align:right;font-size:13px;}
         .f-upto{top:1.66in;left:2.85in;font-size:10px;}
 
-        /* Other Bill Amt */
         .f-ob{top:2.78in;left:1.20in;text-align:right;}
 
-        /* Net Payable, VAT Amt, Paid */
         .f-net{top:2.96in;left:0.96in;text-align:right;}
         .f-vat{top:2.96in;left:1.82in;}
         .f-paid{top:2.96in;left:3.12in;text-align:right;}
 
-        /* Excess Bill */
         .f-excess{top:3.10in;left:2.44in;}
 
-        /* Taken Amt र Refund Amt */
         .f-taken{top:3.22in;left:0.48in;}
         .f-refund{top:3.22in;left:2.10in;}
 
-        /* ग्राहक प्रती (दोस्रो कपी) */
         .slip:last-child .f-seq{left:2.63in;font-size:10px;}
         .slip:last-child .f-rcpt,
         .slip:last-child .f-date,
         .slip:last-child .f-id,
         .slip:last-child .f-name{left:0.62in;}
 
-        /* ग्राहक प्रतीको Cashier, Mode, SCNO पनि हल्का <Left सारिएको (2.92in -> 2.64in) */
         .slip:last-child .f-cashier,
         .slip:last-child .f-mode,
         .slip:last-child .f-scno{left:2.64in;}
 
-        /* ग्राहक प्रतीको +25% लाइन */
         .slip:last-child .f-pct{left:0.50in;font-size:13px;}
         .slip:last-child .f-bill{left:1.26in;font-size:13px;}
         .slip:last-child .f-reb{left:2.08in;font-size:13px;}
@@ -1155,8 +1631,32 @@
         .slip:last-child .f-paid{left:3.00in;}
         .slip:last-child .f-excess{left:2.32in;}
         .slip:last-child .f-taken{left:0.32in;}
-      </style></head><body>` + entries.map(e => `<div class="sheet">${slip(e)}${slip(e)}</div>`).join("") + `</body></html>`);
-      w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
+      `;
+      w.document.write(
+        `<html><head><meta charset="UTF-8"><style>${receiptCss}</style></head><body>` +
+        entries.map(e => `<div class="sheet">${slip(e)}${slip(e)}</div>`).join("") +
+        `<script>
+          var _closed = false;
+          function closeReceiptWindow() {
+            if (_closed) return;
+            _closed = true;
+            try { window.opener = null; } catch (_) {}
+            try { window.open("", "_self"); } catch (_) {}
+            try { window.close(); } catch (_) {}
+          }
+          window.onafterprint = function() {
+            setTimeout(closeReceiptWindow, 150);
+          };
+          window.onload = function() {
+            try { window.focus(); } catch (_) {}
+            setTimeout(function() {
+              try { window.print(); } catch (_) {}
+              setTimeout(closeReceiptWindow, 1500);
+            }, 250);
+          };
+        <\/script></body></html>`
+      );
+      w.document.close();
     }
   }
 
@@ -1178,6 +1678,7 @@
     if (!collActiveUser || !collActiveDate) { openLoginModal("user"); return; }
     if (!collItems.length) { alert("पहिले Consumer Add गर्नुहोस्।"); return; }
 
+    const brLower = String(collActiveBranch || "").trim().toLowerCase();
     const paidKeys = getPaidBillKeys();
     const totalCount = collItems.length;
     const payMode = document.getElementById("collModeSelect").value || "Cash";
@@ -1190,7 +1691,7 @@
       const b = r.csvBaseTotal !== undefined ? r.csvBaseTotal : r.total;
       const ex = r.payAmt > b ? (r.payAmt - b) : 0;
       return {
-        rcpt_no: next16DigitReceiptNo(collActiveDate),
+        rcpt_no: next16DigitReceiptNo(collActiveDate, collActiveBranch, collActiveUser),
         copy_seq: `${i + 1} Of ${totalCount}`,
         nep_date: collActiveDate, branch: collActiveBranch, cashier: collActiveUser, mode: payMode,
         scno: r.scno, id: r.id, name: r.name, upto: r.singleMonth, pct: r.pctLabel || "0%",
@@ -1202,15 +1703,17 @@
     });
 
     const logs = collGetLogs();
-    entries.forEach(e => { logs.push(e); paidKeys.add(`${e.nep_date}|${e.scno.toLowerCase()}|${e.id}`); });
+    entries.forEach(e => { logs.push(e); paidKeys.add(`${brLower}|${e.nep_date}|${e.scno.toLowerCase()}|${e.id}`); });
     collSaveLogs(logs); savePaidBillKeys(paidKeys);
 
     const q = collGetDriveQueue();
     q.push({
-      action: "upsert", source: "collection_csv", folderName: "ConsData",
-      fileName: `Collection_${getBranchCodeFromName(collActiveBranch)}_${collActiveDate.replace(/\s+/g, "_")}.csv`,
-      branch: collActiveBranch, nep_date: collActiveDate, cashier: collActiveUser,
-      csv_content: buildCollectionCsv(entries), records: entries
+      action: "upsert",
+      source: "collection_csv",
+      branch: collActiveBranch,
+      nep_date: collActiveDate,
+      cashier: collActiveUser,
+      records: entries
     });
     collSaveDriveQueue(q);
     await syncCollectionQueueToDrive();
@@ -1229,11 +1732,16 @@
   }
 
   function collGetFilteredLogs() {
-    const dt = document.getElementById("collRepDateInput").value.trim();
+    const fromDt = document.getElementById("collRepFromDateInput").value.trim();
+    const toDt   = document.getElementById("collRepToDateInput").value.trim();
     const isSuper = collActiveRole === "admin";
     const br = isSuper ? document.getElementById("collRepBranchInput").value.trim() : collActiveBranch;
     const cs = document.getElementById("collRepCashierInput").value.trim().toUpperCase();
-    return collGetLogs().filter(r => (!dt || r.nep_date === dt) && (!br || r.branch === br) && (!cs || String(r.cashier || "").toUpperCase().includes(cs)));
+    return collGetLogs().filter(r =>
+      isNepDateInRange(r.nep_date, fromDt, toDt) &&
+      (!br || r.branch === br) &&
+      (!cs || String(r.cashier || "").toUpperCase().includes(cs))
+    );
   }
 
   async function collDeleteRowPermanent(rcptNo, scno, nepDate, rowBranch) {
@@ -1247,8 +1755,9 @@
     cLogs.push(Object.assign({}, target || { rcpt_no: rcptNo, scno, nep_date: nepDate, branch: rowBranch }, { cancelled_by: collActiveUser, cancelled_at: new Date().toISOString() }));
     collSaveCancelledLogs(cLogs);
 
+    const brLower = String(rowBranch || "").trim().toLowerCase();
     const paidKeys = getPaidBillKeys(), scLower = String(scno || "").trim().toLowerCase();
-    [...paidKeys].forEach(k => { if (k.startsWith(`${nepDate}|${scLower}|`) || k.endsWith(`|${scLower}`)) paidKeys.delete(k); });
+    [...paidKeys].forEach(k => { if (k.startsWith(`${brLower}|${nepDate}|${scLower}|`)) paidKeys.delete(k); });
     savePaidBillKeys(paidKeys);
 
     try {
@@ -1257,7 +1766,7 @@
         body: JSON.stringify({ source: "collection_delete_row", adminUser: sessionCreds.user, adminPwd: sessionCreds.pwd, branch: rowBranch, rcpt_no: rcptNo, scno, nep_date: nepDate, reason: "Deleted from report" })
       });
       const data = await res.json();
-      if (data && data.status !== "ok") alert("Drive delete error: " + (data.message || ""));
+      if (data && data.status !== "ok") alert("File delete error: " + (data.message || ""));
     } catch (_) { alert("Data delete गर्न सकिएन"); }
     await collRenderReport();
   }
@@ -1270,15 +1779,35 @@
       const data = await res.json();
       if (data && data.status === "ok" && Array.isArray(data.records)) { localRows = data.records; collSaveLogs(localRows); }
     } catch (_) {}
-    const dt = document.getElementById("collRepDateInput").value.trim();
+    const fromDt = document.getElementById("collRepFromDateInput").value.trim();
+    const toDt   = document.getElementById("collRepToDateInput").value.trim();
     const isSuper = collActiveRole === "admin";
     const br = isSuper ? document.getElementById("collRepBranchInput").value.trim() : collActiveBranch;
     const cs = document.getElementById("collRepCashierInput").value.trim().toUpperCase();
-    const rows = localRows.filter(r => (!dt || String(r.nep_date || "").trim() === dt) && (!br || String(r.branch || "").trim() === br) && (!cs || String(r.cashier || "").toUpperCase().includes(cs)));
+    const rows = localRows.filter(r =>
+      isNepDateInRange(r.nep_date, fromDt, toDt) &&
+      (!br || String(r.branch || "").trim() === br) &&
+      (!cs || String(r.cashier || "").toUpperCase().includes(cs))
+    );
     if (!rows.length) { wrap.innerHTML = "<p>डेटा भेटिएन।</p>"; return; }
     const sum = rows.reduce((s, r) => s + (parseFloat(r.pay_amt) || 0), 0);
-    wrap.innerHTML = `<table><thead><tr><th>SN</th><th>Date</th><th>Branch</th><th>Cashier</th><th>Mode</th><th>Rcpt No</th><th>SCNO</th><th>ID</th><th>Name</th><th class="num">Paid</th><th class="num">Refund</th><th class="no-print">Action</th></tr></thead><tbody>` +
-      rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.nep_date || ""}</td><td>${r.branch || ""}</td><td>${r.cashier || ""}</td><td>${r.mode || "Cash"}</td><td>${r.rcpt_no || ""}</td><td>${r.scno || ""}</td><td>${r.id || ""}</td><td>${r.name || ""}</td><td class="num"><b>${r.pay_amt || "0.00"}</b></td><td class="num pct-fine">${r.refund || "0.00"}</td><td class="no-print"><button type="button" onclick="collReprintReceipt('${r.rcpt_no}')" style="padding:3px 8px;font-size:11px;">🖨️ Reprint</button>${canDeleteRow(r.branch) ? ` <button type="button" onclick="collDeleteRowPermanent('${r.rcpt_no}','${r.scno}','${r.nep_date}','${r.branch}')" style="padding:3px 8px;font-size:11px;background:#dc2626;">🗑️ Del</button>` : ""}</td></tr>`).join("") +
+    const uniqueReceipts = new Set(rows.map(r => String(r.rcpt_no || "").trim()).filter(Boolean));
+    const uniqueConsumers = new Set(rows.map(r => `${r.branch}|${r.nep_date}|${r.scno}|${r.id}`));
+    const userDaySeqMap = new Map();
+    const rowsWithSeq = rows.map(r => {
+      const key = `${String(r.branch || "").toLowerCase()}|${String(r.cashier || "").toLowerCase()}|${String(r.nep_date || "").trim()}`;
+      const nextSeq = (userDaySeqMap.get(key) || 0) + 1;
+      userDaySeqMap.set(key, nextSeq);
+      return Object.assign({}, r, { _userSeq: nextSeq });
+    });
+    const summaryHtml = `
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <span class="badge-date">🧾 रसिद संख्या: ${uniqueReceipts.size}</span>
+        <span class="badge-date">👥 ग्राहक संख्या: ${uniqueConsumers.size || rows.length}</span>
+        <span class="badge-date">💰 कुल Collection: ${sum.toFixed(2)}</span>
+      </div>`;
+    wrap.innerHTML = summaryHtml + `<table><thead><tr><th>SN</th><th>Date</th><th>Branch</th><th>Cashier</th><th>Mode</th><th>Rcpt No</th><th>SCNO</th><th>ID</th><th>Name</th><th class="num">Paid</th><th class="num">Refund</th><th class="no-print">Action</th></tr></thead><tbody>` +
+      rowsWithSeq.map((r, i) => `<tr><td>${i + 1}</td><td>${r.nep_date || ""}</td><td>${r.branch || ""}</td><td>${r.cashier || ""}</td><td>${r.mode || "Cash"}</td><td><b>${r.rcpt_no || ""}</b> <small style="color:#475569;">(#${r._userSeq})</small></td><td>${r.scno || ""}</td><td>${r.id || ""}</td><td>${r.name || ""}</td><td class="num"><b>${r.pay_amt || "0.00"}</b></td><td class="num pct-fine">${r.refund || "0.00"}</td><td class="no-print"><button type="button" onclick="collReprintReceipt('${r.rcpt_no}')" style="padding:3px 8px;font-size:11px;">🖨️ Reprint</button>${canDeleteRow(r.branch) ? ` <button type="button" onclick="collDeleteRowPermanent('${r.rcpt_no}','${r.scno}','${r.nep_date}','${r.branch}')" style="padding:3px 8px;font-size:11px;background:#dc2626;">🗑️ Del</button>` : ""}</td></tr>`).join("") +
       `<tr style="background:#e6edf5;font-weight:bold;"><td colspan="9" style="text-align:right;">Total Paid:</td><td class="num">${sum.toFixed(2)}</td><td colspan="2"></td></tr></tbody></table>`;
   }
 
@@ -1290,11 +1819,16 @@
       const data = await res.json();
       if (data && data.status === "ok" && Array.isArray(data.records)) { list = data.records; collSaveCancelledLogs(list); }
     } catch (_) {}
-    const dt = document.getElementById("collRepDateInput").value.trim();
+    const fromDt = document.getElementById("collRepFromDateInput").value.trim();
+    const toDt   = document.getElementById("collRepToDateInput").value.trim();
     const isSuper = collActiveRole === "admin";
     const br = isSuper ? document.getElementById("collRepBranchInput").value.trim() : collActiveBranch;
     const cs = document.getElementById("collRepCashierInput").value.trim().toUpperCase();
-    const rows = list.filter(r => (!dt || r.nep_date === dt) && (!br || r.branch === br) && (!cs || String(r.cashier || "").toUpperCase().includes(cs)));
+    const rows = list.filter(r =>
+      isNepDateInRange(r.nep_date, fromDt, toDt) &&
+      (!br || r.branch === br) &&
+      (!cs || String(r.cashier || "").toUpperCase().includes(cs))
+    );
     if (!rows.length) { wrap.innerHTML = "<p>Cancelled/Deleted डेटा भेटिएन।</p>"; return; }
     wrap.innerHTML = `<h4 style="margin:6px 0;color:#b91c1c;">🚫 Cancelled / Deleted Consumers Report</h4><table><thead><tr><th>SN</th><th>Date</th><th>Branch</th><th>Cashier</th><th>Rcpt No</th><th>SCNO</th><th>ID</th><th>Name</th><th class="num">Paid</th><th>By</th><th>Time</th></tr></thead><tbody>` +
       rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.nep_date || ""}</td><td>${r.branch || ""}</td><td>${r.cashier || ""}</td><td>${r.rcpt_no || ""}</td><td>${r.scno || ""}</td><td>${r.id || ""}</td><td>${r.name || ""}</td><td class="num">${r.pay_amt || "0.00"}</td><td>${r.cancelled_by || ""}</td><td>${r.cancelled_at || ""}</td></tr>`).join("") +
@@ -1303,9 +1837,11 @@
 
   function collExportReportCsv() {
     const rows = collGetFilteredLogs(); if (!rows.length) return;
+    const fromDt = document.getElementById("collRepFromDateInput").value.trim() || "ALL";
+    const toDt   = document.getElementById("collRepToDateInput").value.trim() || "ALL";
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\uFEFF" + buildCollectionCsv(rows)], { type: "text/csv;charset=utf-8;" }));
-    a.download = "Collection_Report_" + (document.getElementById("collRepDateInput").value || "ALL") + ".csv";
+    a.download = `Collection_Report_${fromDt}_to_${toDt}.csv`;
     a.click();
   }
 
@@ -1319,6 +1855,7 @@
   document.addEventListener("DOMContentLoaded", function() {
     populateBranchDropdowns();
     initNepaliDateSelectors();
+    initCalSelectors();
     setLoginMode("user");
     initAndSyncData();
     loadAuthConfigFromDrive();
